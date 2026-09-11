@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Layover — a private address book of the world</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500;1,6..96,600&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{
+    --noir:#1A1114;
+    --cream:#FAF0EE;
+    --rose:#B23A5E;
+    --rose-deep:#8C2547;
+    --gold:#C9A24B;
+    --gold-bright:#E3C878;
+    --thread:#E0B8B4;
+    --taupe:#9A7F82;
+    --paper:#FDF6F4;
+    --line:#EBCFCC;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--cream);color:var(--noir);
+    font-family:'Figtree',system-ui,sans-serif;
+    font-size:16.5px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:84px;
+  }
+  .quilt{
+    background-color:var(--noir);
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25.5%, transparent 74.5%, rgba(255,255,255,.045) 75%),
+      linear-gradient(-45deg, rgba(255,255,255,.045) 25%, transparent 25.5%, transparent 74.5%, rgba(255,255,255,.045) 75%),
+      linear-gradient(45deg, transparent 49.6%, rgba(0,0,0,.5) 50%, transparent 50.4%),
+      linear-gradient(-45deg, transparent 49.6%, rgba(0,0,0,.5) 50%, transparent 50.4%);
+    background-size:52px 52px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 20px;}
+  .hidden{display:none !important;}
+
+  /* ------- masthead ------- */
+  .masthead{color:var(--cream);text-align:center;padding:22px 20px 20px;}
+  .wordmark{
+    font-family:'Bodoni Moda',serif;font-weight:600;
+    font-size:clamp(26px,7vw,34px);letter-spacing:.06em;text-transform:uppercase;line-height:1;
+  }
+  .masthead .tag{
+    margin-top:7px;font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-bright);
+  }
+
+  .eyebrow{
+    display:block;text-align:center;
+    font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:500;color:var(--rose);
+    margin-bottom:14px;
+  }
+  h2.display{
+    font-family:'Bodoni Moda',serif;font-weight:500;text-align:center;
+    font-size:clamp(26px,6.6vw,34px);line-height:1.18;
+  }
+
+  /* ------- invite gate ------- */
+  #view-invite{min-height:100vh;padding-bottom:40px;}
+  .gate-band{padding:40px 0 50px;}
+  .member-card{
+    background:var(--cream);box-shadow:0 34px 70px -28px rgba(0,0,0,.75);
+    padding:12px;
+  }
+  .card-inner{border:2px dashed var(--rose);padding:28px 20px 26px;text-align:center;}
+  .card-brand{
+    font-family:'Bodoni Moda',serif;font-weight:600;font-size:13px;letter-spacing:.34em;
+    text-transform:uppercase;color:var(--rose-deep);
+  }
+  .card-kicker{margin-top:6px;font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--taupe);}
+  .card-line{width:50px;height:2px;background:var(--gold);margin:16px auto;}
+  .card-title{
+    font-family:'Bodoni Moda',serif;font-style:italic;font-weight:500;
+    font-size:clamp(25px,6.8vw,32px);line-height:1.2;
+  }
+  .card-sub{margin-top:12px;font-weight:300;font-size:15px;color:#4A3038;max-width:36ch;margin-left:auto;margin-right:auto;}
+  .card-form{margin-top:22px;display:flex;flex-direction:column;gap:11px;}
+  .fld{
+    width:100%;padding:14px 15px;text-align:center;
+    font-family:'Figtree',sans-serif;font-size:15px;
+    background:#fff;border:1.5px solid var(--line);color:var(--noir);
+  }
+  .fld::placeholder{color:#B08E93;}
+  .fld:focus{outline:2px solid var(--gold);outline-offset:1px;}
+  .btn{
+    font-family:'Figtree',sans-serif;font-weight:600;font-size:12.5px;
+    letter-spacing:.26em;text-transform:uppercase;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:var(--noir);
+    border:1px solid #A8823A;padding:16px 18px;cursor:pointer;
+    box-shadow:0 2px 0 #8F6D2E;
+    transition:filter .2s ease,transform .12s ease;
+  }
+  .btn:hover{filter:brightness(1.05);}
+  .btn:active{transform:translateY(1px);box-shadow:0 1px 0 #8F6D2E;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn.rose{background:var(--rose);color:var(--cream);border-color:var(--rose-deep);box-shadow:0 2px 0 var(--rose-deep);}
+  .btn.ghost{background:transparent;color:var(--rose-deep);border:1.5px solid var(--rose);box-shadow:none;}
+  .card-fine{margin-top:14px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--taupe);}
+
+  /* ------- app bar / nav ------- */
+  .appbar{
+    color:var(--cream);padding:16px 20px;
+    display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:500;
+  }
+  .appbar .brand{
+    font-family:'Bodoni Moda',serif;font-weight:600;font-size:17px;letter-spacing:.14em;text-transform:uppercase;
+  }
+  .appbar .me{
+    font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-bright);
+  }
+  nav.tabs{
+    position:fixed;bottom:0;left:0;right:0;z-index:600;
+    background:var(--noir);
+    display:flex;justify-content:space-around;
+    padding:10px 8px calc(12px + env(safe-area-inset-bottom));
+    border-top:2px solid var(--gold);
+  }
+  .tab{
+    background:none;border:none;cursor:pointer;
+    font-family:'Figtree',sans-serif;font-weight:500;
+    font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    color:#B9A2A6;display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:4px 14px;
+  }
+  .tab .ico{font-size:18px;line-height:1;font-family:'Bodoni Moda',serif;font-style:italic;font-weight:600;}
+  .tab.active{color:var(--gold-bright);}
+
+  /* ------- book ------- */
+  .section{padding:32px 0 20px;}
+  .filters{
+    display:flex;gap:8px;overflow-x:auto;padding:18px 0 4px;
+    -ms-overflow-style:none;scrollbar-width:none;
+  }
+  .filters::-webkit-scrollbar{display:none;}
+  .chip{
+    flex-shrink:0;cursor:pointer;background:#fff;border:1.5px solid var(--line);
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:#6b4a52;
+    padding:8px 14px;border-radius:999px;
+  }
+  .chip.active{background:var(--rose);border-color:var(--rose-deep);color:var(--cream);}
+  .entries{margin-top:16px;display:flex;flex-direction:column;gap:16px;}
+  .entry{
+    background:var(--paper);border:1px solid var(--line);
+    box-shadow:0 14px 30px -22px rgba(26,17,20,.4);padding:10px;
+  }
+  .entry-inner{border:1.5px dashed var(--thread);padding:16px 15px 14px;}
+  .entry-tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .tag-city{
+    display:inline-block;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--cream);background:var(--rose);padding:4px 11px;font-weight:600;
+  }
+  .tag-cat{
+    display:inline-block;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--rose-deep);border:1.5px solid var(--rose);padding:3px 10px;font-weight:600;
+  }
+  .badge{
+    margin-left:auto;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;
+    padding:4px 10px;
+  }
+  .badge.cantmiss{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:var(--noir);}
+  .badge.iftime{background:#fff;border:1.5px solid var(--thread);color:var(--taupe);}
+  .badge.skip{background:#4A3038;color:#E7CFD2;}
+  .entry h3{font-family:'Bodoni Moda',serif;font-weight:600;font-size:21px;line-height:1.25;margin-top:12px;}
+  .entry .note{margin-top:8px;font-weight:300;font-size:15.5px;color:#422E33;}
+  .entry .from{
+    margin-top:12px;padding-top:10px;border-top:1px solid #F2DAD6;
+    font-family:'Bodoni Moda',serif;font-style:italic;font-size:14.5px;color:var(--rose-deep);
+  }
+  .entry .from b{font-style:normal;font-weight:600;}
+  .empty{
+    text-align:center;padding:40px 20px;color:var(--taupe);font-weight:300;
+  }
+
+  /* ------- add flow ------- */
+  .stepper{
+    display:flex;justify-content:center;gap:10px;margin:20px 0 6px;
+    font-family:'Bodoni Moda',serif;font-style:italic;font-weight:600;font-size:15px;color:#D5B9BE;
+  }
+  .stepper span.on{color:var(--rose);}
+  .step-panel{padding-top:10px;}
+  #map{
+    height:340px;border:1px solid var(--line);
+    box-shadow:0 14px 30px -22px rgba(26,17,20,.4);
+    z-index:1;
+  }
+  .map-hint{
+    text-align:center;font-size:12px;letter-spacing:.06em;color:var(--taupe);margin-top:10px;
+  }
+  .picked{
+    margin-top:14px;text-align:center;
+    font-family:'Bodoni Moda',serif;font-style:italic;font-size:20px;color:var(--rose-deep);
+    min-height:28px;
+  }
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;}
+  .cat{
+    cursor:pointer;background:#fff;border:1.5px solid var(--line);
+    padding:18px 12px;text-align:center;
+  }
+  .cat .ci{font-size:22px;display:block;}
+  .cat .cl{
+    margin-top:6px;display:block;
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:#6b4a52;
+  }
+  .cat.active{border-color:var(--rose);background:#FBE9EC;box-shadow:inset 0 0 0 1.5px var(--rose);}
+  .cat.wide{grid-column:1 / -1;}
+  .lbl{
+    display:block;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;
+    color:var(--rose-deep);margin:22px 0 8px;
+  }
+  textarea.fld{text-align:left;min-height:110px;resize:vertical;font-family:'Figtree',sans-serif;line-height:1.5;}
+  input.fld.left{text-align:left;}
+  .rates{display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+  .rate{
+    cursor:pointer;background:#fff;border:1.5px solid var(--line);
+    padding:14px 16px;display:flex;align-items:center;gap:14px;text-align:left;
+  }
+  .rate .rs{font-family:'Bodoni Moda',serif;font-weight:600;font-size:18px;width:34px;text-align:center;flex-shrink:0;}
+  .rate .rt{font-weight:600;font-size:14.5px;letter-spacing:.02em;}
+  .rate .rd{font-weight:300;font-size:12.5px;color:var(--taupe);}
+  .rate.active{border-color:var(--rose);background:#FBE9EC;box-shadow:inset 0 0 0 1.5px var(--rose);}
+  .flow-btns{display:flex;gap:10px;margin-top:26px;}
+  .flow-btns .btn{flex:1;}
+
+  /* ------- invite tab ------- */
+  .inv-count{
+    text-align:center;font-family:'Bodoni Moda',serif;font-style:italic;font-weight:600;
+    font-size:56px;color:var(--rose);line-height:1;margin-top:10px;
+  }
+  .inv-sub{text-align:center;font-weight:300;color:#4A3038;max-width:40ch;margin:10px auto 0;}
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%);
+    background:var(--noir);color:var(--gold-bright);z-index:900;
+    font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;
+    padding:12px 22px;border:1px solid var(--gold);white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity .3s ease;
+  }
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ============ VIEW: INVITE GATE ============ -->
+<div id="view-invite" class="quilt">
+  <header class="masthead">
+    <div class="wordmark">The Layover</div>
+    <div class="tag">A private address book of the world</div>
+  </header>
+  <div class="gate-band wrap">
+    <div class="member-card">
+      <div class="card-inner">
+        <div class="card-brand">The Layover</div>
+        <div class="card-kicker">Certificate of membership</div>
+        <div class="card-line" aria-hidden="true"></div>
+        <div class="card-title">You have been<br>vouched for.</div>
+        <p class="card-sub">Heather has proposed you for membership. Everyone here is a friend, or a friend of one — no strangers, ever.</p>
+        <div class="card-form">
+          <input class="fld" id="inv-name" type="text" placeholder="Your name" aria-label="Your name">
+          <button class="btn" onclick="acceptInvite()">Accept membership</button>
+        </div>
+        <p class="card-fine">Proposed by Heather · Founding member № 0001</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app" class="hidden">
+  <div class="appbar quilt">
+    <span class="brand">The Layover</span>
+    <span class="me" id="me-label">Member</span>
+  </div>
+
+  <!-- ---- TAB: THE BOOK ---- -->
+  <div id="view-book">
+    <div class="section wrap">
+      <span class="eyebrow">The collection</span>
+      <h2 class="display">Your network's<br>address book</h2>
+      <div class="filters" id="city-filters"></div>
+      <div class="entries" id="entries"></div>
+    </div>
+  </div>
+
+  <!-- ---- TAB: ADD ---- -->
+  <div id="view-add" class="hidden">
+    <div class="section wrap">
+      <span class="eyebrow">New entry</span>
+      <h2 class="display">Add to the book</h2>
+      <div class="stepper"><span id="st1" class="on">i. Where</span><span id="st2">ii. What</span><span id="st3">iii. Why</span></div>
+
+      <!-- step 1: map -->
+      <div class="step-panel" id="step-1">
+        <div id="map"></div>
+        <p class="map-hint">Tap a gold pin — or press anywhere to drop your own.</p>
+        <div class="picked" id="picked-city"></div>
+        <div class="flow-btns">
+          <button class="btn" id="to-step-2" disabled onclick="gotoStep(2)">Continue</button>
+        </div>
+      </div>
+
+      <!-- step 2: category -->
+      <div class="step-panel hidden" id="step-2">
+        <div class="cats" id="cats">
+          <div class="cat" data-cat="Eating" onclick="pickCat(this)"><span class="ci">🍽</span><span class="cl">Eating</span></div>
+          <div class="cat" data-cat="Shopping" onclick="pickCat(this)"><span class="ci">🛍</span><span class="cl">Shopping</span></div>
+          <div class="cat" data-cat="Culture" onclick="pickCat(this)"><span class="ci">🎭</span><span class="cl">Culture</span></div>
+          <div class="cat" data-cat="Adventure" onclick="pickCat(this)"><span class="ci">⛰</span><span class="cl">Adventure</span></div>
+          <div class="cat wide" data-cat="Off the Beaten Path" onclick="pickCat(this)"><span class="ci">🧭</span><span class="cl">Off the Beaten Path</span></div>
+        </div>
+        <div class="flow-btns">
+          <button class="btn ghost" onclick="gotoStep(1)">Back</button>
+          <button class="btn" id="to-step-3" disabled onclick="gotoStep(3)">Continue</button>
+        </div>
+      </div>
+
+      <!-- step 3: the rec -->
+      <div class="step-panel hidden" id="step-3">
+        <label class="lbl" for="rec-name">The place</label>
+        <input class="fld left" id="rec-name" type="text" placeholder="Name of the spot">
+        <label class="lbl" for="rec-note">Your note</label>
+        <textarea class="fld" id="rec-note" placeholder="What you'd tell a friend over a glass of wine — what to order, when to go, what to skip."></textarea>
+        <label class="lbl">Your verdict</label>
+        <div class="rates">
+          <div class="rate" data-rate="cantmiss" onclick="pickRate(this)">
+            <span class="rs" style="color:var(--gold)">★★★</span>
+            <span><span class="rt">Can't miss</span><br><span class="rd">Plan the day around it.</span></span>
+          </div>
+          <div class="rate" data-rate="iftime" onclick="pickRate(this)">
+            <span class="rs" style="color:var(--taupe)">★★</span>
+            <span><span class="rt">If you have nothing else to do</span><br><span class="rd">Lovely, not essential.</span></span>
+          </div>
+          <div class="rate" data-rate="skip" onclick="pickRate(this)">
+            <span class="rs" style="color:#4A3038">✕</span>
+            <span><span class="rt">Skip it</span><br><span class="rd">Save a friend from the tourist trap.</span></span>
+          </div>
+        </div>
+        <div class="flow-btns">
+          <button class="btn ghost" onclick="gotoStep(2)">Back</button>
+          <button class="btn rose" onclick="submitRec()">Add to the book</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- TAB: INVITE ---- -->
+  <div id="view-pass" class="hidden">
+    <div class="section wrap">
+      <span class="eyebrow">Pass it on</span>
+      <h2 class="display">Your invitations</h2>
+      <div class="inv-count" id="inv-count">2</div>
+      <p class="inv-sub">Membership is never for sale — it is only given. Choose someone whose taste you'd stake your name on.</p>
+      <div class="card-form" style="margin-top:22px;">
+        <input class="fld" id="friend-email" type="text" placeholder="Her email (or his)">
+        <button class="btn" onclick="sendInvite()">Send an invitation</button>
+      </div>
+      <p class="card-fine" style="text-align:center;">Earn more invitations by adding to the book</p>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" id="tab-book" onclick="showTab('book')"><span class="ico">℘</span>The Book</button>
+    <button class="tab" id="tab-add" onclick="showTab('add')"><span class="ico">✎</span>Add</button>
+    <button class="tab" id="tab-pass" onclick="showTab('pass')"><span class="ico">❦</span>Invite</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ---------- state ---------- */
+let me = "You";
+let invites = 2;
+let entries = [
+  {city:"Tokyo", cat:"Shopping", name:"Amore Vintage, Omotesandō", note:"Museum-grade Kellys and 90s Chanel at prices that make Paris blush. Ask for the back room — condition grading is ruthless, in your favor.", rate:"cantmiss", from:"Diane", flair:"carried a birthday Birkin home in seat 2A"},
+  {city:"Madrid", cat:"Shopping", name:"The Loewe Outlet, Las Rozas Village", note:"Forty minutes from Salamanca, last season's Puzzle bags at half. Weekday mornings only, then lunch back in town.", rate:"cantmiss", from:"Carmen", flair:"will neither confirm nor deny her haul"},
+  {city:"Seoul", cat:"Eating", name:"Eulji Myeonok", note:"Naengmyeon in a room that hasn't changed in fifty years. Before noon, order the mul, add the mandu. Cash only.", rate:"cantmiss", from:"Min", flair:"has opinions about the vinegar"},
+  {city:"Paris", cat:"Eating", name:"Café de Flore", note:"Nine-euro coffee to watch tourists photograph other tourists. Walk two blocks to Le Rostand instead.", rate:"skip", from:"Diane", flair:"said what we were all thinking"},
+  {city:"Mexico City", cat:"Culture", name:"Museo Anahuacalli", note:"Diego Rivera's volcanic-stone temple to his own collection. Half the crowds of Frida's house, twice the goosebumps. Pair with San Ángel's Saturday bazaar.", rate:"iftime", from:"Heather", flair:"planned a whole day around it anyway"}
+];
+const RATES = {
+  cantmiss:{label:"Can't miss", cls:"cantmiss"},
+  iftime:{label:"If you have time", cls:"iftime"},
+  skip:{label:"Skip it", cls:"skip"}
+};
+let cityFilter = "All";
+
+/* ---------- invite gate ---------- */
+function acceptInvite(){
+  const n = document.getElementById('inv-name').value.trim();
+  me = n || "New Member";
+  document.getElementById('me-label').textContent = me + " · № 0002";
+  document.getElementById('view-invite').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  renderBook();
+  toast("Welcome to the club, " + me.split(" ")[0]);
+}
+
+/* ---------- tabs ---------- */
+function showTab(t){
+  ['book','add','pass'].forEach(x=>{
+    document.getElementById('view-'+ (x==='pass'?'pass':x)).classList.toggle('hidden', x!==t);
+    document.getElementById('tab-'+x).classList.toggle('active', x===t);
+  });
+  if(t==='add'){ initMap(); }
+}
+
+/* ---------- book ---------- */
+function renderBook(){
+  const cities = ["All", ...new Set(entries.map(e=>e.city))];
+  const f = document.getElementById('city-filters');
+  f.innerHTML = cities.map(c=>`<button class="chip ${c===cityFilter?'active':''}" onclick="cityFilter='${c}';renderBook()">${c}</button>`).join('');
+  const list = entries.filter(e=>cityFilter==='All'||e.city===cityFilter);
+  const el = document.getElementById('entries');
+  if(!list.length){ el.innerHTML = '<div class="empty">Nothing here yet — be the first to add a spot.</div>'; return; }
+  el.innerHTML = list.map(e=>`
+    <article class="entry"><div class="entry-inner">
+      <div class="entry-tags">
+        <span class="tag-city">${e.city}</span>
+        <span class="tag-cat">${e.cat}</span>
+        <span class="badge ${RATES[e.rate].cls}">${RATES[e.rate].label}</span>
+      </div>
+      <h3>${e.name}</h3>
+      <p class="note">${e.note}</p>
+      <p class="from">— <b>${e.from}</b>${e.flair? ' '+e.flair : ''}</p>
+    </div></article>`).join('');
+}
+
+/* ---------- add flow ---------- */
+let map, pickedCity=null, pickedCat=null, pickedRate=null, customMarker=null;
+const CITIES = [
+  {n:"Seoul",lat:37.5665,lng:126.9780},{n:"Tokyo",lat:35.6762,lng:139.6503},
+  {n:"Mexico City",lat:19.4326,lng:-99.1332},{n:"Paris",lat:48.8566,lng:2.3522},
+  {n:"Madrid",lat:40.4168,lng:-3.7038},{n:"London",lat:51.5074,lng:-0.1278},
+  {n:"New York",lat:40.7128,lng:-74.0060},{n:"San Francisco",lat:37.7749,lng:-122.4194},
+  {n:"Rome",lat:41.9028,lng:12.4964},{n:"Bangkok",lat:13.7563,lng:100.5018},
+  {n:"Lisbon",lat:38.7223,lng:-9.1393},{n:"Marrakech",lat:31.6295,lng:-7.9811},
+  {n:"Buenos Aires",lat:-34.6037,lng:-58.3816},{n:"Sydney",lat:-33.8688,lng:151.2093}
+];
+const goldIcon = ()=> L.divIcon({className:'', html:'<div style="width:14px;height:14px;border-radius:50%;background:linear-gradient(180deg,#E3C878,#C9A24B);border:2px solid #1A1114;box-shadow:0 2px 6px rgba(0,0,0,.4);"></div>', iconSize:[14,14], iconAnchor:[7,7]});
+const roseIcon = ()=> L.divIcon({className:'', html:'<div style="width:18px;height:18px;border-radius:50%;background:#B23A5E;border:2.5px solid #FAF0EE;box-shadow:0 2px 8px rgba(0,0,0,.5);"></div>', iconSize:[18,18], iconAnchor:[9,9]});
+
+function initMap(){
+  setTimeout(()=>{ if(map){ map.invalidateSize(); return; }
+    map = L.map('map',{worldCopyJump:true, attributionControl:false}).setView([30,10],1.6);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:18}).addTo(map);
+    CITIES.forEach(c=>{
+      L.marker([c.lat,c.lng],{icon:goldIcon()}).addTo(map).on('click',()=>selectCity(c.n,[c.lat,c.lng]));
+    });
+    map.on('click',(ev)=>{
+      const name = prompt("Name this city or place:");
+      if(name && name.trim()) selectCity(name.trim(),[ev.latlng.lat,ev.latlng.lng]);
+    });
+  },60);
+}
+function selectCity(name,latlng){
+  pickedCity = name;
+  if(customMarker) map.removeLayer(customMarker);
+  customMarker = L.marker(latlng,{icon:roseIcon()}).addTo(map);
+  map.flyTo(latlng, Math.max(map.getZoom(),4),{duration:.6});
+  document.getElementById('picked-city').textContent = "✈ " + name;
+  document.getElementById('to-step-2').disabled = false;
+}
+function gotoStep(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('step-'+i).classList.toggle('hidden', i!==n);
+    document.getElementById('st'+i).classList.toggle('on', i<=n);
+  });
+  if(n===1 && map) setTimeout(()=>map.invalidateSize(),60);
+}
+function pickCat(el){
+  pickedCat = el.dataset.cat;
+  document.querySelectorAll('.cat').forEach(c=>c.classList.toggle('active', c===el));
+  document.getElementById('to-step-3').disabled = false;
+}
+function pickRate(el){
+  pickedRate = el.dataset.rate;
+  document.querySelectorAll('.rate').forEach(r=>r.classList.toggle('active', r===el));
+}
+function submitRec(){
+  const name = document.getElementById('rec-name').value.trim();
+  const note = document.getElementById('rec-note').value.trim();
+  if(!name){ toast("Name the spot first"); return; }
+  if(!pickedRate){ toast("Give it a verdict"); return; }
+  entries.unshift({city:pickedCity, cat:pickedCat, name:name, note:note||"…", rate:pickedRate, from:me, flair:""});
+  invites += 0; // earned-invite logic goes here later
+  cityFilter = "All";
+  /* reset flow */
+  document.getElementById('rec-name').value=""; document.getElementById('rec-note').value="";
+  pickedCat=null; pickedRate=null;
+  document.querySelectorAll('.cat,.rate').forEach(x=>x.classList.remove('active'));
+  document.getElementById('to-step-3').disabled = true;
+  gotoStep(1);
+  showTab('book');
+  renderBook();
+  toast("Added to the book");
+}
+
+/* ---------- invites ---------- */
+function sendInvite(){
+  const em = document.getElementById('friend-email').value.trim();
+  if(!em){ toast("Enter an email"); return; }
+  if(invites<1){ toast("No invitations left — add to the book to earn more"); return; }
+  invites--; document.getElementById('inv-count').textContent = invites;
+  document.getElementById('friend-email').value="";
+  toast("Invitation sent · Choose wisely");
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
