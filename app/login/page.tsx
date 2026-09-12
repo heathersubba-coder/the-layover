@@ -43,6 +43,11 @@ export default async function LoginPage({
                 Sign in
               </button>
             </form>
+            <p className="card-fine">
+              <a href="/forgot-password" style={{ color: "inherit" }}>
+                Forgot your password?
+              </a>
+            </p>
             <p className="card-fine">Invite-only · no strangers, ever</p>
           </div>
         </div>

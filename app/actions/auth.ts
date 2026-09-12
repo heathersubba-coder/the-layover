@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 export async function login(formData: FormData) {
@@ -19,6 +20,25 @@ export async function login(formData: FormData) {
   }
 
   redirect("/book");
+}
+
+export async function requestPasswordReset(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+
+  if (!email) {
+    redirect(`/forgot-password?error=${encodeURIComponent("Enter your email")}`);
+  }
+
+  const supabase = await createClient();
+  const origin = (await headers()).get("origin");
+
+  await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/reset-password`,
+  });
+
+  // Always show the same message, whether or not the email exists —
+  // otherwise this becomes a way to check who's a member.
+  redirect("/forgot-password?sent=1");
 }
 
 export async function logout() {
