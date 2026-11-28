@@ -62,10 +62,13 @@ export default function CityMap({
       center={[30, 10]}
       zoom={1.6}
       worldCopyJump
-      attributionControl={false}
       style={{ height: 340 }}
     >
-      <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
+      <TileLayer
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        maxZoom={19}
+      />
       {CITIES.map((c) => (
         <Marker
           key={c.n}
