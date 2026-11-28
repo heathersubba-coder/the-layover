@@ -16,7 +16,7 @@ export const CATEGORY_ICONS: Record<Category, string> = {
   "Off the Beaten Path": "🧭",
 };
 
-export type Verdict = "cantmiss" | "iftime" | "skip";
+export type Verdict = "cantmiss" | "recommend" | "iftime" | "skip";
 
 export const VERDICTS: Record<
   Verdict,
@@ -35,9 +35,17 @@ export const VERDICTS: Record<
     label: "Can't miss",
     title: "Can't miss",
     cls: "cantmiss",
-    symbol: "★★★",
+    symbol: "★★★★",
     color: "var(--gold)",
     desc: "Plan the day around it.",
+  },
+  recommend: {
+    label: "Highly recommend",
+    title: "Highly recommend",
+    cls: "recommend",
+    symbol: "★★★",
+    color: "var(--rose)",
+    desc: "Go out of your way for it.",
   },
   iftime: {
     label: "If you have time",

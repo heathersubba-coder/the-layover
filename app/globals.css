@@ -332,6 +332,25 @@ nav.tabs {
   border-color: var(--rose-deep);
   color: var(--cream);
 }
+.city-select {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px 14px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: #6b4a52;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.city-select:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
 .entries {
   margin-top: 16px;
   display: flex;
@@ -385,6 +404,10 @@ nav.tabs {
 .badge.cantmiss {
   background: linear-gradient(180deg, var(--gold-bright), var(--gold));
   color: var(--noir);
+}
+.badge.recommend {
+  background: var(--rose);
+  color: var(--cream);
 }
 .badge.iftime {
   background: #fff;

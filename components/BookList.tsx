@@ -13,17 +13,18 @@ export default function BookList({ entries }: { entries: Recommendation[] }) {
 
   return (
     <>
-      <div className="filters">
+      <select
+        className="city-select"
+        aria-label="Filter by city"
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      >
         {cities.map((c) => (
-          <button
-            key={c}
-            className={`chip ${c === filter ? "active" : ""}`}
-            onClick={() => setFilter(c)}
-          >
-            {c}
-          </button>
+          <option key={c} value={c}>
+            {c === "All" ? "All cities" : c}
+          </option>
         ))}
-      </div>
+      </select>
       <div className="entries">
         {list.length === 0 ? (
           <div className="empty">Nothing here yet — be the first to add a spot.</div>
