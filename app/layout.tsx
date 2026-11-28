@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image" },
-  appleWebApp: { capable: true, title: "The Layover", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "The Layover", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {

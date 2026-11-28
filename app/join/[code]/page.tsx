@@ -12,7 +12,9 @@ export default async function JoinPage({
 
   const { data: invite } = await admin
     .from("invites")
-    .select("invitee_name, invitee_email, status, inviter:members(name, member_number)")
+    .select(
+      "invitee_name, invitee_email, status, inviter:members(name, member_number)",
+    )
     .eq("code", code)
     .maybeSingle();
 
@@ -21,7 +23,7 @@ export default async function JoinPage({
     : invite?.inviter;
 
   return (
-    <div className="quilt" style={{ minHeight: "100vh", paddingBottom: 40 }}>
+    <div className="quilt gate-page">
       <header className="masthead">
         <Wordmark />
         <div className="tag">A private address book of the world</div>
@@ -64,10 +66,13 @@ export default async function JoinPage({
                   vouched for.
                 </div>
                 <p className="card-sub">
-                  {inviter.name} has proposed you for membership. Everyone
-                  here is a friend, or a friend of one — no strangers, ever.
+                  {inviter.name} has proposed you for membership. Everyone here
+                  is a friend, or a friend of one — no strangers, ever.
                 </p>
-                <AcceptForm code={code} defaultName={invite.invitee_name ?? ""} />
+                <AcceptForm
+                  code={code}
+                  defaultName={invite.invitee_name ?? ""}
+                />
                 <p className="card-fine">
                   Proposed by {inviter.name} · Member №{" "}
                   {String(inviter.member_number).padStart(4, "0")}

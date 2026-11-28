@@ -39,7 +39,8 @@ textarea {
 
 .quilt {
   background-color: var(--noir);
-  background-image: linear-gradient(
+  background-image:
+    linear-gradient(
       45deg,
       rgba(255, 255, 255, 0.045) 25%,
       transparent 25.5%,
@@ -202,9 +203,12 @@ h2.display {
     filter 0.2s ease,
     transform 0.12s ease;
 }
-.btn:hover {
-  filter: brightness(1.05);
+@media (hover: hover) {
+  .btn:hover {
+    filter: brightness(1.05);
+  }
 }
+
 .btn:active {
   transform: translateY(1px);
   box-shadow: 0 1px 0 #8f6d2e;
@@ -322,9 +326,12 @@ nav.tabs {
   padding: 8px 14px;
   border-radius: 999px;
 }
-.chip:hover {
-  border-color: var(--rose);
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--rose);
+  }
 }
+
 .chip.active {
   background: var(--rose);
   border-color: var(--rose-deep);
@@ -362,9 +369,12 @@ nav.tabs {
   appearance: none;
   -webkit-appearance: none;
 }
-.city-select:hover {
-  border-color: var(--rose);
+@media (hover: hover) {
+  .city-select:hover {
+    border-color: var(--rose);
+  }
 }
+
 .city-select:focus-visible {
   outline: none;
   border-color: var(--rose);
@@ -615,9 +625,12 @@ input.fld.left {
     border-color 0.15s,
     background 0.15s;
 }
-.rate:hover {
-  border-color: var(--rose);
+@media (hover: hover) {
+  .rate:hover {
+    border-color: var(--rose);
+  }
 }
+
 .rate:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
@@ -775,8 +788,10 @@ input.fld.left {
   border-bottom: 1px solid var(--thread);
   padding-bottom: 2px;
 }
-.entry-links a:hover {
-  border-bottom-color: var(--rose);
+@media (hover: hover) {
+  .entry-links a:hover {
+    border-bottom-color: var(--rose);
+  }
 }
 
 /* ------- public front page ------- */
@@ -823,10 +838,13 @@ input.fld.left {
   color: var(--cream);
   border-color: rgba(250, 240, 238, 0.55);
 }
-.btn.ghost.light:hover {
-  border-color: var(--gold-bright);
-  color: var(--gold-bright);
+@media (hover: hover) {
+  .btn.ghost.light:hover {
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
 }
+
 .landing-section {
   padding-top: 56px;
   padding-bottom: 8px;
@@ -1042,9 +1060,12 @@ select.fld {
   background: rgba(201, 162, 75, 0.12);
   transition: background 0.15s;
 }
-.appbar .me:hover {
-  background: rgba(201, 162, 75, 0.28);
+@media (hover: hover) {
+  .appbar .me:hover {
+    background: rgba(201, 162, 75, 0.28);
+  }
 }
+
 .member-card {
   position: relative;
 }
@@ -1102,9 +1123,12 @@ nav.tabs {
   width: 26px;
   height: 26px;
 }
-.tab:hover {
-  color: var(--gold-bright);
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--gold-bright);
+  }
 }
+
 .tab:active {
   transform: scale(0.95);
 }
@@ -1135,9 +1159,12 @@ nav.tabs {
   width: 28px;
   height: 28px;
 }
-.tab.primary:hover .ico {
-  transform: translateY(-2px) rotate(90deg);
+@media (hover: hover) {
+  .tab.primary:hover .ico {
+    transform: translateY(-2px) rotate(90deg);
+  }
 }
+
 .tab.primary.active .ico {
   color: var(--cream);
   background: var(--rose);
@@ -1235,9 +1262,12 @@ nav.tabs {
   color: var(--lagoon-deep);
   border-bottom-color: rgba(15, 107, 115, 0.35);
 }
-.entry.pass .entry-links a:hover {
-  border-bottom-color: var(--lagoon);
+@media (hover: hover) {
+  .entry.pass .entry-links a:hover {
+    border-bottom-color: var(--lagoon);
+  }
 }
+
 .entry.pass .from {
   border-top: 1px dashed var(--thread);
 }
@@ -1552,9 +1582,12 @@ button.stop {
     border-color 0.15s,
     transform 0.1s;
 }
-.dest-chip:hover {
-  border-color: var(--rose);
+@media (hover: hover) {
+  .dest-chip:hover {
+    border-color: var(--rose);
+  }
 }
+
 .dest-chip:active {
   transform: scale(0.96);
 }
@@ -1592,10 +1625,13 @@ button.stop {
 .dest-results li:last-child .dest-row {
   border-bottom: none;
 }
-.dest-row:hover,
-.dest-row:focus-visible {
-  background: #fdf1f3;
+@media (hover: hover) {
+  .dest-row:hover,
+  .dest-row:focus-visible {
+    background: #fdf1f3;
+  }
 }
+
 .dest-flag {
   font-size: 26px;
   line-height: 1;
@@ -1675,10 +1711,13 @@ button.stop {
   line-height: 1.3;
   color: #6f535a;
 }
-.cat:hover {
-  border-color: var(--rose);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .cat:hover {
+    border-color: var(--rose);
+    transform: translateY(-2px);
+  }
 }
+
 .cat:active {
   transform: scale(0.97);
 }
@@ -1914,11 +1953,14 @@ button.stop {
   border: none;
   cursor: pointer;
 }
-.menu-item:hover,
-.menu-item:focus-visible {
-  background: #fdf1f3;
-  outline: none;
+@media (hover: hover) {
+  .menu-item:hover,
+  .menu-item:focus-visible {
+    background: #fdf1f3;
+    outline: none;
+  }
 }
+
 .menu-hint {
   font-size: 12px;
   font-weight: 400;
@@ -1934,4 +1976,101 @@ button.stop {
 
 .appbar {
   gap: 12px;
+}
+
+/* =========================================================
+   iPhone / touch polish
+   ========================================================= */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+a,
+button,
+[role="button"],
+[role="radio"],
+[role="menuitem"],
+summary,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Safari zooms the page when a field under 16px is focused, so never go below 16px. */
+.fld,
+select.fld,
+textarea.fld,
+.city-select,
+.dest-input {
+  font-size: 16px;
+}
+.fld,
+.dest-input {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+}
+.dest-input {
+  border-radius: 12px;
+}
+
+/* full-height pages that behave under Safari's collapsing toolbar */
+.gate-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: 40px;
+}
+
+/* Comfortable tap targets (Apple's guideline is 44px) without changing how things look. */
+.edit-link,
+.link-btn,
+.entry-links a,
+.stop,
+.photo-actions .link-btn {
+  position: relative;
+}
+.edit-link::after,
+.link-btn::after,
+.entry-links a::after,
+button.stop::after {
+  content: "";
+  position: absolute;
+  inset: -13px -10px;
+}
+.entry .from {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.edit-link {
+  margin-left: auto;
+}
+.entry-links {
+  gap: 14px 22px;
+  margin-top: 14px;
+}
+.chip {
+  min-height: 44px;
+}
+.trip-chip,
+.btn.small,
+.appbar .me {
+  min-height: 44px;
+}
+.entry-photo-link {
+  display: block;
+}
+
+.appbar .brand {
+  display: inline-block;
+  padding: 10px 0;
+  margin: -10px 0;
+}
+
+/* if a photo ever fails to load, don't show a browser-blue link */
+.entry-photo-link {
+  color: var(--taupe);
+  text-decoration: none;
+  font-size: 13px;
 }

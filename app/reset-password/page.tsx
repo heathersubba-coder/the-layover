@@ -42,7 +42,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="quilt" style={{ minHeight: "100vh", paddingBottom: 40 }}>
+    <div className="quilt gate-page">
       <header className="masthead">
         <Wordmark />
         <div className="tag">A private address book of the world</div>
@@ -58,6 +58,7 @@ export default function ResetPasswordPage() {
                 <input
                   className="fld"
                   type="password"
+                  autoComplete="new-password"
                   placeholder="New password"
                   aria-label="New password"
                   value={password}

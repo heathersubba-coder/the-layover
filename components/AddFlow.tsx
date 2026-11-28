@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
@@ -44,6 +44,11 @@ export default function AddFlow({ inBook }: { inBook: BookDestination[] }) {
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   const toast = useToast();
+
+  // Each step starts at the top, so a long page doesn't leave you stranded mid-scroll on a phone.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
 
   function reset() {
     setStep(1);
@@ -222,6 +227,8 @@ export default function AddFlow({ inBook }: { inBook: BookDestination[] }) {
           <input
             id="rec-name"
             className="fld left"
+            autoComplete="off"
+            autoCapitalize="words"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Name of the spot"

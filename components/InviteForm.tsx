@@ -40,7 +40,11 @@ export default function InviteForm({ initialCount }: { initialCount: number }) {
       setCopied(false);
       setLink(body.link);
       setEmailed(Boolean(body.emailed));
-      toast(body.emailed ? "Invitation emailed · Choose wisely" : "Invitation created — copy the link below");
+      toast(
+        body.emailed
+          ? "Invitation emailed · Choose wisely"
+          : "Invitation created — copy the link below",
+      );
     } finally {
       setSending(false);
     }
@@ -66,12 +70,19 @@ export default function InviteForm({ initialCount }: { initialCount: number }) {
       <div className="card-form" style={{ marginTop: 22 }}>
         <input
           className="fld"
+          autoComplete="off"
+          autoCapitalize="words"
           placeholder="Her name (or his)"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <input
           className="fld"
+          type="email"
+          inputMode="email"
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
           placeholder="Her email (or his)"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -83,7 +94,9 @@ export default function InviteForm({ initialCount }: { initialCount: number }) {
       {link ? (
         <div className="card-form" style={{ marginTop: 14 }}>
           <p className="card-fine" style={{ textAlign: "center" }}>
-            {emailed ? "Emailed — or share the link yourself:" : "Couldn't email it — share this link yourself:"}
+            {emailed
+              ? "Emailed — or share the link yourself:"
+              : "Couldn't email it — share this link yourself:"}
           </p>
           <input
             className="fld left"

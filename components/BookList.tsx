@@ -134,13 +134,21 @@ export default function BookList({
                     ) : (
                       <>
                         {e.photo_path ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            className="entry-photo"
-                            src={photoUrl(e.photo_path)}
-                            alt={e.name}
-                            loading="lazy"
-                          />
+                          <a
+                            href={photoUrl(e.photo_path)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="entry-photo-link"
+                            aria-label={`Open photo of ${e.name}`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              className="entry-photo"
+                              src={photoUrl(e.photo_path)}
+                              alt={e.name}
+                              loading="lazy"
+                            />
+                          </a>
                         ) : null}
                         <h3>{e.name}</h3>
                         <p className="note">{e.note}</p>

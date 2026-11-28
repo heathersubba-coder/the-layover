@@ -52,6 +52,8 @@ export default function AcceptForm({
       <input
         className="fld"
         type="text"
+        autoComplete="name"
+        autoCapitalize="words"
         placeholder="Your name"
         aria-label="Your name"
         value={name}
@@ -60,6 +62,7 @@ export default function AcceptForm({
       <input
         className="fld"
         type="password"
+        autoComplete="new-password"
         placeholder="Choose a password"
         aria-label="Choose a password"
         value={password}

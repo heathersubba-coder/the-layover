@@ -7,7 +7,41 @@ export function photoUrl(path: string) {
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
 }
 
-/** Shrinks the picked image to a web-friendly JPEG and uploads it to the signed-in member's folder. */
+/**
+ * Shrinks a picked image to a web-friendly JPEG. Decoding through an <img> element
+ * (not createImageBitmap) means the photo's rotation flag is honored, so portrait
+ * iPhone photos don't come out sideways.
+ */
+export async function prepareImage(file: File): Promise<Blob> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = objectUrl;
+    try {
+      await img.decode();
+    } catch {
+      throw new Error("We couldn't read that image — try a JPG or PNG.");
+    }
+
+    const width = img.naturalWidth;
+    const height = img.naturalHeight;
+    const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const blob: Blob | null = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85),
+    );
+    if (!blob) throw new Error("We couldn't process that image — try another.");
+    return blob;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+/** Uploads the picked photo into the signed-in member's folder and returns its storage path. */
 export async function uploadPhoto(file: File): Promise<string> {
   const supabase = createClient();
   const {
@@ -15,25 +49,7 @@ export async function uploadPhoto(file: File): Promise<string> {
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Not signed in");
 
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    throw new Error("We couldn't read that image — try a JPG or PNG.");
-  }
-
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-
-  const blob: Blob | null = await new Promise((resolve) =>
-    canvas.toBlob(resolve, "image/jpeg", 0.85)
-  );
-  if (!blob) throw new Error("We couldn't process that image — try another.");
-
+  const blob = await prepareImage(file);
   const path = `${user.id}/${crypto.randomUUID()}.jpg`;
   const { error } = await supabase.storage
     .from(BUCKET)

@@ -9,7 +9,7 @@ export default async function LoginPage({
   const { error } = await searchParams;
 
   return (
-    <div className="quilt" style={{ minHeight: "100vh", paddingBottom: 40 }}>
+    <div className="quilt gate-page">
       <header className="masthead">
         <Wordmark />
         <div className="tag">A private address book of the world</div>
@@ -27,6 +27,10 @@ export default async function LoginPage({
                 className="fld"
                 type="email"
                 name="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                inputMode="email"
                 placeholder="Your email"
                 aria-label="Your email"
                 required
@@ -35,6 +39,7 @@ export default async function LoginPage({
                 className="fld"
                 type="password"
                 name="password"
+                autoComplete="current-password"
                 placeholder="Password"
                 aria-label="Password"
                 required
