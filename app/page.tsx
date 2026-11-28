@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import WaitlistForm from "@/components/WaitlistForm";
 import PassHead from "@/components/PassHead";
 import type { Category, Verdict } from "@/lib/types";
+import Wordmark from "@/components/Wordmark";
 
 const EXAMPLES = [
   {
@@ -35,7 +36,7 @@ export default async function Home() {
     <div className="landing">
       <section className="quilt landing-hero">
         <div className="wrap">
-          <div className="wordmark">The Layover</div>
+          <Wordmark />
           <div className="landing-tag">Invitation only</div>
           <h1 className="landing-title">
             A private address book

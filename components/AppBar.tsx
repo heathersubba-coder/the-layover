@@ -9,7 +9,7 @@ export default function AppBar({
 }) {
   return (
     <div className="appbar quilt">
-      <span className="brand">The Layover</span>
+      <span className="brand glitter">The Layover</span>
       <form action={logout}>
         <button type="submit" className="me">
           {name} · № {String(memberNumber).padStart(4, "0")}

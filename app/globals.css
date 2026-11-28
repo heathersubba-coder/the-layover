@@ -1694,3 +1694,149 @@ button.stop {
     animation: none;
   }
 }
+
+/* =========================================================
+   Gold glitter wordmark
+   ========================================================= */
+.glitter {
+  background-image:
+    radial-gradient(circle at 12% 28%, #fff 0 0.9px, transparent 1.7px),
+    radial-gradient(circle at 63% 71%, #fffbe0 0 1px, transparent 1.8px),
+    radial-gradient(circle at 87% 19%, #fff 0 0.8px, transparent 1.6px),
+    radial-gradient(circle at 38% 84%, #ffeeb0 0 1px, transparent 1.8px),
+    linear-gradient(
+      105deg,
+      #8f6d2e 0%,
+      #d9b45a 14%,
+      #fff3b8 24%,
+      #c9a24b 36%,
+      #f1d98a 50%,
+      #fff3b8 62%,
+      #b58d38 78%,
+      #e3c878 90%,
+      #8f6d2e 100%
+    );
+  background-size:
+    17px 13px,
+    23px 19px,
+    11px 15px,
+    29px 17px,
+    360px 100%;
+  background-repeat: repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  -webkit-text-stroke: 0.5px rgba(143, 109, 46, 0.55);
+  filter: drop-shadow(0 0 7px rgba(227, 200, 120, 0.35));
+  animation:
+    glitter-shift 3.6s linear infinite,
+    glitter-glow 2.4s ease-in-out infinite alternate;
+}
+@keyframes glitter-shift {
+  to {
+    background-position:
+      17px 13px,
+      -23px 19px,
+      11px -15px,
+      -29px -17px,
+      360px 0;
+  }
+}
+@keyframes glitter-glow {
+  from {
+    filter: drop-shadow(0 0 5px rgba(227, 200, 120, 0.25)) brightness(1);
+  }
+  to {
+    filter: drop-shadow(0 0 11px rgba(255, 233, 160, 0.6)) brightness(1.18);
+  }
+}
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .glitter {
+    color: var(--gold-bright);
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+.wordmark {
+  position: relative;
+  display: inline-block;
+}
+.landing-hero .wordmark {
+  font-size: clamp(38px, 11vw, 60px);
+  letter-spacing: 0.08em;
+}
+.spark {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle, #fff 0 22%, #ffe9a0 55%, #e3c878 100%);
+  clip-path: polygon(
+    50% 0,
+    61% 39%,
+    100% 50%,
+    61% 61%,
+    50% 100%,
+    39% 61%,
+    0 50%,
+    39% 39%
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+.spark.s1 {
+  top: -10px;
+  left: 6%;
+}
+.spark.s2 {
+  top: -6px;
+  right: 3%;
+  width: 10px;
+  height: 10px;
+  animation-delay: 0.7s;
+}
+.spark.s3 {
+  bottom: -8px;
+  left: 32%;
+  width: 12px;
+  height: 12px;
+  animation-delay: 1.4s;
+}
+.spark.s4 {
+  top: 28%;
+  left: -16px;
+  width: 9px;
+  height: 9px;
+  animation-delay: 2s;
+}
+.spark.s5 {
+  bottom: -4px;
+  right: 12%;
+  width: 17px;
+  height: 17px;
+  animation-delay: 1s;
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(0.4) rotate(90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitter {
+    animation: none;
+  }
+  .spark {
+    display: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { login } from "@/app/actions/auth";
+import Wordmark from "@/components/Wordmark";
 
 export default async function LoginPage({
   searchParams,
@@ -10,7 +11,7 @@ export default async function LoginPage({
   return (
     <div className="quilt" style={{ minHeight: "100vh", paddingBottom: 40 }}>
       <header className="masthead">
-        <div className="wordmark">The Layover</div>
+        <Wordmark />
         <div className="tag">A private address book of the world</div>
       </header>
       <div className="gate-band wrap">

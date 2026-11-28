@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import AcceptForm from "./AcceptForm";
+import Wordmark from "@/components/Wordmark";
 
 export default async function JoinPage({
   params,
@@ -22,7 +23,7 @@ export default async function JoinPage({
   return (
     <div className="quilt" style={{ minHeight: "100vh", paddingBottom: 40 }}>
       <header className="masthead">
-        <div className="wordmark">The Layover</div>
+        <Wordmark />
         <div className="tag">A private address book of the world</div>
       </header>
       <div className="gate-band wrap">

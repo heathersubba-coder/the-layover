@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Wordmark from "@/components/Wordmark";
 
 export default function ResetPasswordPage() {
   const [ready, setReady] = useState(false);
@@ -43,7 +44,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="quilt" style={{ minHeight: "100vh", paddingBottom: 40 }}>
       <header className="masthead">
-        <div className="wordmark">The Layover</div>
+        <Wordmark />
         <div className="tag">A private address book of the world</div>
       </header>
       <div className="gate-band wrap">
