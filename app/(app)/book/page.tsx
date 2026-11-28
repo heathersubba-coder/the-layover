@@ -4,9 +4,12 @@ import type { Recommendation } from "@/lib/types";
 
 export default async function BookPage() {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   const { data } = await supabase
     .from("recommendations")
-    .select("id, city, category, name, note, verdict, created_at, author:members(name)")
+    .select("id, author_id, city, category, name, note, verdict, created_at, author:members(name)")
     .order("created_at", { ascending: false });
 
   const entries: Recommendation[] = (data ?? []).map((e) => ({
@@ -22,7 +25,7 @@ export default async function BookPage() {
         <br />
         address book
       </h2>
-      <BookList entries={entries} />
+      <BookList entries={entries} currentUserId={user?.id ?? ""} />
     </div>
   );
 }

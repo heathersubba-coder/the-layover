@@ -351,6 +351,26 @@ nav.tabs {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
+.edit-link {
+  margin-left: 12px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--taupe);
+  text-decoration: underline;
+}
+.edit-form .lbl {
+  display: block;
+  margin-top: 14px;
+}
+.edit-form select.fld {
+  text-align: left;
+}
 .entries {
   margin-top: 16px;
   display: flex;
