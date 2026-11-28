@@ -3,19 +3,36 @@
 import { useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, CATEGORY_ICONS, VERDICTS, type Category, type Verdict } from "@/lib/types";
+import {
+  CATEGORIES,
+  CATEGORY_ICONS,
+  VERDICTS,
+  type Category,
+  type Verdict,
+} from "@/lib/types";
+import { flag, type Destination } from "@/lib/destinations";
 import { addRecommendation } from "@/app/actions/recommendations";
 import { normalizeUrl } from "@/lib/entry-fields";
 import { useToast } from "./ToastProvider";
 import PhotoField from "./PhotoField";
+import DestinationPicker, { type BookDestination } from "./DestinationPicker";
+import { cityCode } from "./PassHead";
 
-const CityMap = dynamic(() => import("./CityMap"), { ssr: false });
+const MiniMap = dynamic(() => import("./MiniMap"), { ssr: false });
 
-type Picked = { name: string; lat: number; lng: number };
+const CATEGORY_BLURBS: Record<Category, string> = {
+  Eating: "Restaurants, cafés, bars",
+  Shopping: "Boutiques, markets, finds",
+  Culture: "Museums, galleries, shows",
+  Adventure: "Outdoors & activities",
+  "Off the Beaten Path": "Hidden gems & local secrets",
+};
 
-export default function AddFlow() {
+const STOPS = ["Where", "What", "Why"];
+
+export default function AddFlow({ inBook }: { inBook: BookDestination[] }) {
   const [step, setStep] = useState(1);
-  const [picked, setPicked] = useState<Picked | null>(null);
+  const [picked, setPicked] = useState<Destination | null>(null);
   const [category, setCategory] = useState<Category | null>(null);
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
@@ -54,7 +71,9 @@ export default function AddFlow() {
     try {
       url = normalizeUrl(link);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "That website link doesn't look right");
+      setError(
+        e instanceof Error ? e.message : "That website link doesn't look right",
+      );
       return;
     }
     setError(null);
@@ -82,47 +101,113 @@ export default function AddFlow() {
 
   return (
     <>
-      <div className="stepper">
-        <span className={step >= 1 ? "on" : ""}>i. Where</span>
-        <span className={step >= 2 ? "on" : ""}>ii. What</span>
-        <span className={step >= 3 ? "on" : ""}>iii. Why</span>
-      </div>
+      <ol className="itinerary" aria-label="Progress">
+        {STOPS.map((label, i) => {
+          const n = i + 1;
+          const state = step > n ? "done" : step === n ? "current" : "";
+          return (
+            <li
+              key={label}
+              className={state}
+              aria-current={step === n ? "step" : undefined}
+            >
+              {step > n ? (
+                <button
+                  type="button"
+                  className="stop"
+                  onClick={() => setStep(n)}
+                >
+                  <span className="stop-dot">✓</span>
+                  <span className="stop-label">{label}</span>
+                </button>
+              ) : (
+                <span className="stop">
+                  <span className="stop-dot">{n}</span>
+                  <span className="stop-label">{label}</span>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      {step > 1 && picked ? (
+        <button type="button" className="trip-chip" onClick={() => setStep(1)}>
+          <span aria-hidden="true">{flag(picked.cc)}</span> {picked.name}
+          <span className="trip-change">Change</span>
+        </button>
+      ) : null}
 
       {step === 1 && (
         <div className="step-panel">
-          <CityMap picked={picked} onPick={setPicked} />
-          <p className="map-hint">Tap a gold pin — or press anywhere to drop your own.</p>
-          <div className="picked">{picked ? `✈ ${picked.name}` : ""}</div>
-          <div className="flow-btns">
-            <button className="btn" disabled={!picked} onClick={() => setStep(2)}>
-              Continue
-            </button>
-          </div>
+          <h3 className="step-title">Where did you go?</h3>
+          {picked ? (
+            <>
+              <article className="entry pass dest-pass">
+                <div className="pass-head">
+                  <div className="pass-code" aria-hidden="true">
+                    {cityCode(picked.name)}
+                  </div>
+                  <div className="pass-meta">
+                    <span className="pass-city">{picked.name}</span>
+                    {picked.country ? (
+                      <span className="pass-cat">
+                        {flag(picked.cc)} {picked.country}
+                      </span>
+                    ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => setPicked(null)}
+                  >
+                    Change
+                  </button>
+                </div>
+                {picked.lat !== null && picked.lng !== null ? (
+                  <>
+                    <div className="pass-perf" aria-hidden="true" />
+                    <MiniMap lat={picked.lat} lng={picked.lng} />
+                  </>
+                ) : null}
+              </article>
+              <div className="flow-btns">
+                <button className="btn" onClick={() => setStep(2)}>
+                  Continue
+                </button>
+              </div>
+            </>
+          ) : (
+            <DestinationPicker inBook={inBook} onPick={setPicked} />
+          )}
         </div>
       )}
 
       {step === 2 && (
         <div className="step-panel">
+          <h3 className="step-title">What kind of find?</h3>
           <div className="cats">
             {CATEGORIES.map((c) => (
-              <div
+              <button
+                type="button"
                 key={c}
                 className={`cat ${c === "Off the Beaten Path" ? "wide" : ""} ${
                   category === c ? "active" : ""
                 }`}
-                onClick={() => setCategory(c)}
+                onClick={() => {
+                  setCategory(c);
+                  setTimeout(() => setStep(3), 180);
+                }}
               >
                 <span className="ci">{CATEGORY_ICONS[c]}</span>
                 <span className="cl">{c}</span>
-              </div>
+                <span className="cb">{CATEGORY_BLURBS[c]}</span>
+              </button>
             ))}
           </div>
           <div className="flow-btns">
             <button className="btn ghost" onClick={() => setStep(1)}>
               Back
-            </button>
-            <button className="btn" disabled={!category} onClick={() => setStep(3)}>
-              Continue
             </button>
           </div>
         </div>
@@ -130,6 +215,7 @@ export default function AddFlow() {
 
       {step === 3 && (
         <div className="step-panel">
+          <h3 className="step-title">Tell us why</h3>
           <label className="lbl" htmlFor="rec-name">
             The place
           </label>
@@ -140,6 +226,31 @@ export default function AddFlow() {
             onChange={(e) => setName(e.target.value)}
             placeholder="Name of the spot"
           />
+          <label className="lbl">Your verdict</label>
+          <div className="rates" role="radiogroup" aria-label="Your verdict">
+            {(Object.keys(VERDICTS) as Verdict[]).map((v) => (
+              <button
+                type="button"
+                key={v}
+                role="radio"
+                aria-checked={verdict === v}
+                className={`rate ${verdict === v ? "active" : ""}`}
+                onClick={() => setVerdict(v)}
+              >
+                <span
+                  className="rs"
+                  aria-hidden="true"
+                  style={{ color: VERDICTS[v].color }}
+                >
+                  {VERDICTS[v].symbol}
+                </span>
+                <span>
+                  <span className="rt">{VERDICTS[v].title}</span>
+                  <span className="rd">{VERDICTS[v].desc}</span>
+                </span>
+              </button>
+            ))}
+          </div>
           <label className="lbl" htmlFor="rec-note">
             Your note
           </label>
@@ -167,34 +278,21 @@ export default function AddFlow() {
           <label className="lbl">
             Photo <span className="opt">(optional)</span>
           </label>
-          <PhotoField path={photo} onChange={setPhoto} onBusyChange={setUploading} />
-          <label className="lbl">Your verdict</label>
-          <div className="rates" role="radiogroup" aria-label="Your verdict">
-            {(Object.keys(VERDICTS) as Verdict[]).map((v) => (
-              <button
-                type="button"
-                key={v}
-                role="radio"
-                aria-checked={verdict === v}
-                className={`rate ${verdict === v ? "active" : ""}`}
-                onClick={() => setVerdict(v)}
-              >
-                <span className="rs" aria-hidden="true" style={{ color: VERDICTS[v].color }}>
-                  {VERDICTS[v].symbol}
-                </span>
-                <span>
-                  <span className="rt">{VERDICTS[v].title}</span>
-                  <span className="rd">{VERDICTS[v].desc}</span>
-                </span>
-              </button>
-            ))}
-          </div>
+          <PhotoField
+            path={photo}
+            onChange={setPhoto}
+            onBusyChange={setUploading}
+          />
           {error ? <p className="form-error">{error}</p> : null}
           <div className="flow-btns">
             <button className="btn ghost" onClick={() => setStep(2)}>
               Back
             </button>
-            <button className="btn rose" onClick={submit} disabled={pending || uploading}>
+            <button
+              className="btn rose"
+              onClick={submit}
+              disabled={pending || uploading}
+            >
               {pending ? "Adding…" : "Add to the book"}
             </button>
           </div>
