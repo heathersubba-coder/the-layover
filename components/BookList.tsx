@@ -1,9 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CATEGORIES, CATEGORY_ICONS, VERDICTS, type Category, type Recommendation } from "@/lib/types";
+import {
+  CATEGORIES,
+  CATEGORY_ICONS,
+  type Category,
+  type Recommendation,
+} from "@/lib/types";
 import { photoUrl } from "@/lib/photos";
 import EditEntryForm from "./EditEntryForm";
+import PassHead from "./PassHead";
+import { PlaneIcon } from "./Icons";
 
 export default function BookList({
   entries,
@@ -14,24 +21,28 @@ export default function BookList({
 }) {
   const cities = useMemo(
     () => ["All", ...Array.from(new Set(entries.map((e) => e.city)))],
-    [entries]
+    [entries],
   );
   const [filter, setFilter] = useState("All");
   const [categoryFilter, setCategoryFilter] = useState<Category | "All">("All");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const inCity = filter === "All" ? entries : entries.filter((e) => e.city === filter);
+  const inCity =
+    filter === "All" ? entries : entries.filter((e) => e.city === filter);
   const list =
-    categoryFilter === "All" ? inCity : inCity.filter((e) => e.category === categoryFilter);
+    categoryFilter === "All"
+      ? inCity
+      : inCity.filter((e) => e.category === categoryFilter);
   const groups =
     filter === "All"
       ? Array.from(
           list.reduce((m, e) => {
             m.set(e.city, [...(m.get(e.city) ?? []), e]);
             return m;
-          }, new Map<string, Recommendation[]>())
+          }, new Map<string, Recommendation[]>()),
         )
       : [[filter, list] as [string, Recommendation[]]];
-  const countFor = (c: Category) => inCity.filter((e) => e.category === c).length;
+  const countFor = (c: Category) =>
+    inCity.filter((e) => e.category === c).length;
 
   return (
     <>
@@ -57,7 +68,11 @@ export default function BookList({
           <span className="filter-label" id="category-filter-label">
             Category
           </span>
-          <div className="chip-row" role="group" aria-labelledby="category-filter-label">
+          <div
+            className="chip-row"
+            role="group"
+            aria-labelledby="category-filter-label"
+          >
             <button
               type="button"
               className={`chip ${categoryFilter === "All" ? "active" : ""}`}
@@ -94,63 +109,76 @@ export default function BookList({
           <section className="city-group" key={city}>
             {filter === "All" ? (
               <h3 className="city-heading">
-                {city} <span>{items.length}</span>
+                {city}
+                <span className="stamp">
+                  {items.length} {items.length === 1 ? "pick" : "picks"}
+                </span>
+                <span className="flight" aria-hidden="true" />
+                <PlaneIcon className="flight-plane" />
               </h3>
             ) : null}
             <div className="entries">
               {items.map((e) => (
-            <article className="entry" key={e.id}>
-              <div className="entry-inner">
-                {editingId === e.id ? (
-                  <EditEntryForm entry={e} onDone={() => setEditingId(null)} />
-                ) : (
-                  <>
-                    {e.photo_path ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        className="entry-photo"
-                        src={photoUrl(e.photo_path)}
-                        alt={e.name}
-                        loading="lazy"
+                <article className="entry pass" key={e.id}>
+                  <PassHead
+                    city={e.city}
+                    category={e.category}
+                    verdict={e.verdict}
+                  />
+                  <div className="entry-inner">
+                    {editingId === e.id ? (
+                      <EditEntryForm
+                        entry={e}
+                        onDone={() => setEditingId(null)}
                       />
-                    ) : null}
-                    <div className="entry-tags">
-                      <span className="tag-city">{e.city}</span>
-                      <span className="tag-cat">{e.category}</span>
-                      <span className={`badge ${VERDICTS[e.verdict].cls}`}>
-                        {VERDICTS[e.verdict].label}
-                      </span>
-                    </div>
-                    <h3>{e.name}</h3>
-                    <p className="note">{e.note}</p>
-                    <div className="entry-links">
-                      {e.url ? (
-                        <a href={e.url} target="_blank" rel="noopener noreferrer">
-                          Website ↗
-                        </a>
-                      ) : null}
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          `${e.name}, ${e.city}`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Open in Maps ↗
-                      </a>
-                    </div>
-                    <p className="from">
-                      — <b>{e.author?.name ?? "A member"}</b>
-                      {e.author_id === currentUserId ? (
-                        <button className="edit-link" onClick={() => setEditingId(e.id)}>
-                          Edit
-                        </button>
-                      ) : null}
-                    </p>
-                  </>
-                )}
-              </div>
-            </article>
+                    ) : (
+                      <>
+                        {e.photo_path ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            className="entry-photo"
+                            src={photoUrl(e.photo_path)}
+                            alt={e.name}
+                            loading="lazy"
+                          />
+                        ) : null}
+                        <h3>{e.name}</h3>
+                        <p className="note">{e.note}</p>
+                        <div className="entry-links">
+                          {e.url ? (
+                            <a
+                              href={e.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Website ↗
+                            </a>
+                          ) : null}
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                              `${e.name}, ${e.city}`,
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Open in Maps ↗
+                          </a>
+                        </div>
+                        <p className="from">
+                          — <b>{e.author?.name ?? "A member"}</b>
+                          {e.author_id === currentUserId ? (
+                            <button
+                              className="edit-link"
+                              onClick={() => setEditingId(e.id)}
+                            >
+                              Edit
+                            </button>
+                          ) : null}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </article>
               ))}
             </div>
           </section>

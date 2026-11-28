@@ -1,21 +1,22 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import WaitlistForm from "@/components/WaitlistForm";
-import { VERDICTS } from "@/lib/types";
+import PassHead from "@/components/PassHead";
+import type { Category, Verdict } from "@/lib/types";
 
 const EXAMPLES = [
   {
     city: "Lisbon",
-    category: "Eating",
-    verdict: "cantmiss" as const,
+    category: "Eating" as Category,
+    verdict: "cantmiss" as Verdict,
     name: "A tiny place with no sign",
     note: "Ask for the back table, order whatever the owner suggests, and don't make plans afterwards.",
     from: "A friend who knows",
   },
   {
     city: "Paris",
-    category: "Shopping",
-    verdict: "skip" as const,
+    category: "Shopping" as Category,
+    verdict: "skip" as Verdict,
     name: "The famous shop everyone queues for",
     note: "Gorgeous window, ordinary everything else. Walk past and spend it on lunch.",
     from: "A friend who has been",
@@ -42,9 +43,9 @@ export default async function Home() {
             of the world.
           </h1>
           <p className="landing-lede">
-            The restaurants, shops and hidden corners your friends would text you
-            about &mdash; collected in one place, and shared only with people they
-            vouch for.
+            The restaurants, shops and hidden corners your friends would text
+            you about &mdash; collected in one place, and shared only with
+            people they vouch for.
           </p>
           <div className="landing-cta">
             <a className="btn" href="#request">
@@ -73,8 +74,8 @@ export default async function Home() {
             <div className="value-n">ii.</div>
             <h3>Honest verdicts</h3>
             <p>
-              From &ldquo;can&rsquo;t miss&rdquo; to &ldquo;skip it.&rdquo; Strangers
-              won&rsquo;t warn you off a tourist trap. Friends will.
+              From &ldquo;can&rsquo;t miss&rdquo; to &ldquo;skip it.&rdquo;
+              Strangers won&rsquo;t warn you off a tourist trap. Friends will.
             </p>
           </div>
           <div className="value">
@@ -91,18 +92,18 @@ export default async function Home() {
       <section className="landing-section wrap">
         <span className="eyebrow">A glimpse inside</span>
         <h2 className="display">What an entry looks like</h2>
-        <p className="landing-note">Illustrative examples &mdash; the real book is for members only.</p>
+        <p className="landing-note">
+          Illustrative examples &mdash; the real book is for members only.
+        </p>
         <div className="entries">
           {EXAMPLES.map((e) => (
-            <article className="entry" key={e.name}>
+            <article className="entry pass" key={e.name}>
+              <PassHead
+                city={e.city}
+                category={e.category}
+                verdict={e.verdict}
+              />
               <div className="entry-inner">
-                <div className="entry-tags">
-                  <span className="tag-city">{e.city}</span>
-                  <span className="tag-cat">{e.category}</span>
-                  <span className={`badge ${VERDICTS[e.verdict].cls}`}>
-                    {VERDICTS[e.verdict].label}
-                  </span>
-                </div>
                 <h3>{e.name}</h3>
                 <p className="note">{e.note}</p>
                 <p className="from">
@@ -121,8 +122,8 @@ export default async function Home() {
             <div className="card-kicker">Request an invitation</div>
             <div className="card-line" aria-hidden="true" />
             <p className="card-sub">
-              Tell us who you are. When a member vouches for you, your invitation
-              arrives by email.
+              Tell us who you are. When a member vouches for you, your
+              invitation arrives by email.
             </p>
             <WaitlistForm />
             <p className="card-fine">
@@ -132,7 +133,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <footer className="landing-foot">The Layover &middot; Invite-only &middot; No strangers, ever</footer>
+      <footer className="landing-foot">
+        The Layover &middot; Invite-only &middot; No strangers, ever
+      </footer>
     </div>
   );
 }

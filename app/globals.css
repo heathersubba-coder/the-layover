@@ -9,6 +9,9 @@
   --taupe: #9a7f82;
   --paper: #fdf6f4;
   --line: #ebcfcc;
+  --lagoon: #0f6b73;
+  --lagoon-deep: #0a4f56;
+  --coral: #e8664d;
 }
 * {
   margin: 0;
@@ -112,7 +115,8 @@ h2.display {
 
 /* ------- membership card (invite gate + login) ------- */
 .gate-band {
-  padding: 40px 0 50px;
+  padding-top: 40px;
+  padding-bottom: 50px;
 }
 .member-card {
   background: var(--cream);
@@ -1001,4 +1005,354 @@ select.fld {
   -webkit-appearance: none;
   border-radius: 0;
   cursor: pointer;
+}
+
+/* =========================================================
+   "Grand Tour" restyle: travel, enthusiasm, still classy
+   ========================================================= */
+
+/* airmail stripe: used as a thin edge on the app bar, hero and membership cards */
+.airmail,
+.appbar::after,
+.member-card::before,
+.landing-hero::before {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--rose) 0 14px,
+    var(--cream) 14px 22px,
+    var(--lagoon) 22px 36px,
+    var(--cream) 36px 44px
+  );
+}
+.appbar {
+  padding-bottom: 19px;
+}
+.appbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+}
+.appbar .me {
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  padding: 7px 13px;
+  background: rgba(201, 162, 75, 0.12);
+  transition: background 0.15s;
+}
+.appbar .me:hover {
+  background: rgba(201, 162, 75, 0.28);
+}
+.member-card {
+  position: relative;
+}
+.member-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+}
+.member-card {
+  padding-top: 20px;
+}
+
+/* ------- floating bottom dock ------- */
+body {
+  padding-bottom: 124px;
+}
+nav.tabs {
+  left: 50%;
+  right: auto;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100% - 28px), 440px);
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1fr;
+  align-items: end;
+  padding: 8px 10px;
+  border: 1.5px solid var(--gold);
+  border-radius: 28px;
+  box-shadow:
+    0 22px 44px -12px rgba(0, 0, 0, 0.6),
+    0 0 0 5px rgba(250, 240, 238, 0.85);
+}
+.tab {
+  min-height: 56px;
+  justify-content: center;
+  padding: 8px 6px;
+  border-radius: 20px;
+  color: #d9c6c9;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.12s;
+}
+.tab .ico {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+}
+.tab .ico svg {
+  width: 26px;
+  height: 26px;
+}
+.tab:hover {
+  color: var(--gold-bright);
+}
+.tab:active {
+  transform: scale(0.95);
+}
+.tab.active {
+  color: var(--noir);
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  box-shadow: 0 2px 0 #8f6d2e;
+}
+.tab.primary {
+  background: none;
+  box-shadow: none;
+  margin-top: -34px;
+  color: var(--gold-bright);
+}
+.tab.primary .ico {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  color: var(--noir);
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  border: 3px solid var(--noir);
+  box-shadow:
+    0 10px 20px -4px rgba(0, 0, 0, 0.55),
+    0 0 0 1.5px var(--gold);
+  transition: transform 0.15s;
+}
+.tab.primary .ico svg {
+  width: 28px;
+  height: 28px;
+}
+.tab.primary:hover .ico {
+  transform: translateY(-2px) rotate(90deg);
+}
+.tab.primary.active .ico {
+  color: var(--cream);
+  background: var(--rose);
+  box-shadow:
+    0 10px 20px -4px rgba(0, 0, 0, 0.55),
+    0 0 0 1.5px var(--gold);
+}
+.toast {
+  bottom: 118px;
+  border-radius: 999px;
+}
+
+/* ------- boarding-pass entry cards ------- */
+.entry.pass {
+  padding: 0;
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--lagoon);
+  box-shadow: 0 16px 32px -22px rgba(26, 17, 20, 0.45);
+}
+.pass-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px 14px;
+}
+.pass-code {
+  font-family: var(--font-bodoni), serif;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: var(--lagoon);
+}
+.pass-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+.pass-city {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--noir);
+}
+.pass-cat {
+  font-size: 12px;
+  color: #6f535a;
+}
+.pass-head .badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  text-align: center;
+}
+.pass-perf {
+  position: relative;
+  margin: 0 18px;
+  border-top: 2px dashed var(--thread);
+}
+.pass-perf::before,
+.pass-perf::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pass-perf::before {
+  left: -29px;
+  clip-path: inset(0 0 0 50%);
+}
+.pass-perf::after {
+  right: -29px;
+  clip-path: inset(0 50% 0 0);
+}
+.entry.pass .entry-inner {
+  border: none;
+  padding: 16px 18px 16px;
+}
+.entry.pass .entry-photo {
+  margin-bottom: 14px;
+}
+.entry.pass h3 {
+  margin-top: 0;
+}
+.entry.pass .entry-links a {
+  color: var(--lagoon-deep);
+  border-bottom-color: rgba(15, 107, 115, 0.35);
+}
+.entry.pass .entry-links a:hover {
+  border-bottom-color: var(--lagoon);
+}
+.entry.pass .from {
+  border-top: 1px dashed var(--thread);
+}
+
+/* ------- city headings: passport stamp + flight path ------- */
+.city-heading {
+  align-items: center;
+  border-bottom: none;
+  padding-bottom: 0;
+  font-size: 30px;
+}
+.stamp {
+  display: inline-block;
+  transform: rotate(-4deg);
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lagoon);
+  border: 2px double var(--lagoon);
+  border-radius: 8px;
+  padding: 4px 10px;
+  opacity: 0.9;
+}
+.city-heading span.stamp {
+  letter-spacing: 0.2em;
+  color: var(--lagoon);
+}
+.flight {
+  flex: 1;
+  height: 0;
+  border-top: 2px dotted var(--gold);
+  margin-left: 4px;
+}
+.flight-plane {
+  width: 22px;
+  height: 22px;
+  color: var(--coral);
+  flex-shrink: 0;
+}
+
+/* ------- filters ------- */
+.chip.active {
+  background: var(--lagoon);
+  border-color: var(--lagoon-deep);
+}
+.filter-label {
+  color: var(--lagoon-deep);
+}
+.city-select:focus-visible {
+  border-color: var(--lagoon);
+  box-shadow: 0 0 0 3px rgba(15, 107, 115, 0.2);
+}
+
+/* ------- front page ------- */
+.landing-hero {
+  position: relative;
+  overflow: hidden;
+  padding-top: 64px;
+}
+.landing-hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  z-index: 2;
+}
+.landing-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60%;
+  background: radial-gradient(
+    ellipse at 50% 130%,
+    rgba(232, 102, 77, 0.42),
+    rgba(178, 58, 94, 0.2) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+.landing-hero .wrap {
+  position: relative;
+  z-index: 1;
+}
+.landing-title {
+  font-size: clamp(32px, 7.8vw, 56px);
+  text-wrap: balance;
+}
+.landing-section + .landing-section::before {
+  content: "";
+  display: block;
+  height: 0;
+  border-top: 2px dotted var(--gold);
+  margin: -8px auto 44px;
+  max-width: 220px;
+}
+.value-n {
+  color: var(--coral);
+}
+.value {
+  border-top: 4px solid var(--lagoon);
+}
+.value:nth-child(2) {
+  border-top-color: var(--rose);
+}
+.value:nth-child(3) {
+  border-top-color: var(--gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tab.primary .ico {
+    transition: none;
+  }
 }

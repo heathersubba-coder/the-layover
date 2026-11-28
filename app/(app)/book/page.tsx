@@ -19,7 +19,7 @@ export default async function BookPage() {
 
   return (
     <div className="section wrap">
-      <span className="eyebrow">The collection</span>
+      <span className="eyebrow">Where to next?</span>
       <h2 className="display">
         Your network&rsquo;s
         <br />

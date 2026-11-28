@@ -72,7 +72,7 @@ export default function AddFlow() {
           photoPath: photo,
         });
         reset();
-        toast("Added to the book");
+        toast("Added — your friends will thank you");
         router.push("/book");
       } catch {
         setError("Something went wrong — try again");
