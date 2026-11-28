@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { Category, Verdict } from "@/lib/types";
+import { checkPhotoPath, normalizeUrl } from "@/lib/entry-fields";
 
 export async function addRecommendation(input: {
   city: string;
@@ -12,6 +13,8 @@ export async function addRecommendation(input: {
   name: string;
   note: string;
   verdict: Verdict;
+  url?: string | null;
+  photoPath?: string | null;
 }) {
   const supabase = await createClient();
   const {
@@ -31,6 +34,8 @@ export async function addRecommendation(input: {
     name: input.name,
     note: input.note || "…",
     verdict: input.verdict,
+    url: normalizeUrl(input.url),
+    photo_path: checkPhotoPath(input.photoPath, user.id),
   });
 
   if (error) {
@@ -47,6 +52,8 @@ export async function updateRecommendation(
     name: string;
     note: string;
     verdict: Verdict;
+    url?: string | null;
+    photoPath?: string | null;
   }
 ) {
   const supabase = await createClient();
@@ -65,6 +72,8 @@ export async function updateRecommendation(
       name: input.name,
       note: input.note || "…",
       verdict: input.verdict,
+      url: normalizeUrl(input.url),
+      photo_path: checkPhotoPath(input.photoPath, user.id),
     })
     .eq("id", id)
     .eq("author_id", user.id)

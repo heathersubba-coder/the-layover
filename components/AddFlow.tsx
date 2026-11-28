@@ -5,7 +5,9 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { CATEGORIES, CATEGORY_ICONS, VERDICTS, type Category, type Verdict } from "@/lib/types";
 import { addRecommendation } from "@/app/actions/recommendations";
+import { normalizeUrl } from "@/lib/entry-fields";
 import { useToast } from "./ToastProvider";
+import PhotoField from "./PhotoField";
 
 const CityMap = dynamic(() => import("./CityMap"), { ssr: false });
 
@@ -18,6 +20,9 @@ export default function AddFlow() {
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [link, setLink] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -30,6 +35,8 @@ export default function AddFlow() {
     setName("");
     setNote("");
     setVerdict(null);
+    setLink("");
+    setPhoto(null);
     setError(null);
   }
 
@@ -43,6 +50,13 @@ export default function AddFlow() {
       setError("Give it a verdict");
       return;
     }
+    let url: string | null;
+    try {
+      url = normalizeUrl(link);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That website link doesn't look right");
+      return;
+    }
     setError(null);
     startTransition(async () => {
       try {
@@ -54,6 +68,8 @@ export default function AddFlow() {
           name: name.trim(),
           note: note.trim(),
           verdict,
+          url,
+          photoPath: photo,
         });
         reset();
         toast("Added to the book");
@@ -134,6 +150,24 @@ export default function AddFlow() {
             onChange={(e) => setNote(e.target.value)}
             placeholder="What you'd tell a friend over a glass of wine — what to order, when to go, what to skip."
           />
+          <label className="lbl" htmlFor="rec-link">
+            Website <span className="opt">(optional)</span>
+          </label>
+          <input
+            id="rec-link"
+            className="fld left"
+            type="text"
+            inputMode="url"
+            autoCapitalize="none"
+            autoCorrect="off"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            placeholder="restaurant-website.com"
+          />
+          <label className="lbl">
+            Photo <span className="opt">(optional)</span>
+          </label>
+          <PhotoField path={photo} onChange={setPhoto} onBusyChange={setUploading} />
           <label className="lbl">Your verdict</label>
           <div className="rates" role="radiogroup" aria-label="Your verdict">
             {(Object.keys(VERDICTS) as Verdict[]).map((v) => (
@@ -160,7 +194,7 @@ export default function AddFlow() {
             <button className="btn ghost" onClick={() => setStep(2)}>
               Back
             </button>
-            <button className="btn rose" onClick={submit} disabled={pending}>
+            <button className="btn rose" onClick={submit} disabled={pending || uploading}>
               {pending ? "Adding…" : "Add to the book"}
             </button>
           </div>

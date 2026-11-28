@@ -85,6 +85,8 @@ export type Recommendation = {
   name: string;
   note: string;
   verdict: Verdict;
+  url: string | null;
+  photo_path: string | null;
   created_at: string;
   author: { name: string } | null;
 };

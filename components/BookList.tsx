@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CATEGORIES, CATEGORY_ICONS, VERDICTS, type Category, type Recommendation } from "@/lib/types";
+import { photoUrl } from "@/lib/photos";
 import EditEntryForm from "./EditEntryForm";
 
 export default function BookList({
@@ -21,6 +22,15 @@ export default function BookList({
   const inCity = filter === "All" ? entries : entries.filter((e) => e.city === filter);
   const list =
     categoryFilter === "All" ? inCity : inCity.filter((e) => e.category === categoryFilter);
+  const groups =
+    filter === "All"
+      ? Array.from(
+          list.reduce((m, e) => {
+            m.set(e.city, [...(m.get(e.city) ?? []), e]);
+            return m;
+          }, new Map<string, Recommendation[]>())
+        )
+      : [[filter, list] as [string, Recommendation[]]];
   const countFor = (c: Category) => inCity.filter((e) => e.category === c).length;
 
   return (
@@ -71,19 +81,39 @@ export default function BookList({
           </div>
         </div>
       </div>
-      <div className="entries">
-        {list.length === 0 ? (
-          <div className="empty">{entries.length === 0
+      {list.length === 0 ? (
+        <div className="entries">
+          <div className="empty">
+            {entries.length === 0
               ? "Nothing here yet — be the first to add a spot."
-              : "Nothing matches those filters yet."}</div>
-        ) : (
-          list.map((e) => (
+              : "Nothing matches those filters yet."}
+          </div>
+        </div>
+      ) : (
+        groups.map(([city, items]) => (
+          <section className="city-group" key={city}>
+            {filter === "All" ? (
+              <h3 className="city-heading">
+                {city} <span>{items.length}</span>
+              </h3>
+            ) : null}
+            <div className="entries">
+              {items.map((e) => (
             <article className="entry" key={e.id}>
               <div className="entry-inner">
                 {editingId === e.id ? (
                   <EditEntryForm entry={e} onDone={() => setEditingId(null)} />
                 ) : (
                   <>
+                    {e.photo_path ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className="entry-photo"
+                        src={photoUrl(e.photo_path)}
+                        alt={e.name}
+                        loading="lazy"
+                      />
+                    ) : null}
                     <div className="entry-tags">
                       <span className="tag-city">{e.city}</span>
                       <span className="tag-cat">{e.category}</span>
@@ -93,6 +123,22 @@ export default function BookList({
                     </div>
                     <h3>{e.name}</h3>
                     <p className="note">{e.note}</p>
+                    <div className="entry-links">
+                      {e.url ? (
+                        <a href={e.url} target="_blank" rel="noopener noreferrer">
+                          Website ↗
+                        </a>
+                      ) : null}
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          `${e.name}, ${e.city}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Open in Maps ↗
+                      </a>
+                    </div>
                     <p className="from">
                       — <b>{e.author?.name ?? "A member"}</b>
                       {e.author_id === currentUserId ? (
@@ -105,9 +151,11 @@ export default function BookList({
                 )}
               </div>
             </article>
-          ))
-        )}
-      </div>
+              ))}
+            </div>
+          </section>
+        ))
+      )}
     </>
   );
 }

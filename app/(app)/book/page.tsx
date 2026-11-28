@@ -9,7 +9,7 @@ export default async function BookPage() {
   } = await supabase.auth.getUser();
   const { data } = await supabase
     .from("recommendations")
-    .select("id, author_id, city, category, name, note, verdict, created_at, author:members(name)")
+    .select("id, author_id, city, category, name, note, verdict, url, photo_path, created_at, author:members(name)")
     .order("created_at", { ascending: false });
 
   const entries: Recommendation[] = (data ?? []).map((e) => ({

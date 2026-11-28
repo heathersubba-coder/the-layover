@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Figtree } from "next/font/google";
 import "./globals.css";
 
@@ -16,8 +16,22 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.layoverbook.com"),
   title: "The Layover — a private address book of the world",
-  description: "An invite-only travel recommendations app.",
+  description:
+    "An invite-only travel address book: restaurants, shops and hidden corners, recommended by friends you trust.",
+  openGraph: {
+    title: "The Layover",
+    description: "A private address book of the world. Invitation only.",
+    siteName: "The Layover",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "The Layover", statusBarStyle: "black-translucent" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1a1114",
 };
 
 export default function RootLayout({
