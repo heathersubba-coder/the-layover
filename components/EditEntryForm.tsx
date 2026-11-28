@@ -81,22 +81,24 @@ export default function EditEntryForm({
         onChange={(e) => setNote(e.target.value)}
       />
       <label className="lbl">Your verdict</label>
-      <div className="rates">
+      <div className="rates" role="radiogroup" aria-label="Your verdict">
         {(Object.keys(VERDICTS) as Verdict[]).map((v) => (
-          <div
+          <button
+            type="button"
             key={v}
+            role="radio"
+            aria-checked={verdict === v}
             className={`rate ${verdict === v ? "active" : ""}`}
             onClick={() => setVerdict(v)}
           >
-            <span className="rs" style={{ color: VERDICTS[v].color }}>
+            <span className="rs" aria-hidden="true" style={{ color: VERDICTS[v].color }}>
               {VERDICTS[v].symbol}
             </span>
             <span>
               <span className="rt">{VERDICTS[v].title}</span>
-              <br />
               <span className="rd">{VERDICTS[v].desc}</span>
             </span>
-          </div>
+          </button>
         ))}
       </div>
       {error ? <p className="form-error">{error}</p> : null}
