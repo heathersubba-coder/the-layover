@@ -1,7 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CATEGORIES, VERDICTS, type Category, type Recommendation, type Verdict } from "@/lib/types";
+import {
+  CATEGORIES,
+  VERDICTS,
+  verdictText,
+  type Category,
+  type Recommendation,
+  type Verdict,
+} from "@/lib/types";
 import { updateRecommendation } from "@/app/actions/recommendations";
 import { normalizeUrl } from "@/lib/entry-fields";
 import { deletePhoto } from "@/lib/photos";
@@ -35,7 +42,9 @@ export default function EditEntryForm({
     try {
       url = normalizeUrl(link);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "That website link doesn't look right");
+      setError(
+        e instanceof Error ? e.message : "That website link doesn't look right",
+      );
       return;
     }
     setError(null);
@@ -115,7 +124,11 @@ export default function EditEntryForm({
       <label className="lbl">
         Photo <span className="opt">(optional)</span>
       </label>
-      <PhotoField path={photo} onChange={setPhoto} onBusyChange={setUploading} />
+      <PhotoField
+        path={photo}
+        onChange={setPhoto}
+        onBusyChange={setUploading}
+      />
       <label className="lbl">Your verdict</label>
       <div className="rates" role="radiogroup" aria-label="Your verdict">
         {(Object.keys(VERDICTS) as Verdict[]).map((v) => (
@@ -127,12 +140,16 @@ export default function EditEntryForm({
             className={`rate ${verdict === v ? "active" : ""}`}
             onClick={() => setVerdict(v)}
           >
-            <span className="rs" aria-hidden="true" style={{ color: VERDICTS[v].color }}>
+            <span
+              className="rs"
+              aria-hidden="true"
+              style={{ color: VERDICTS[v].color }}
+            >
               {VERDICTS[v].symbol}
             </span>
             <span>
-              <span className="rt">{VERDICTS[v].title}</span>
-              <span className="rd">{VERDICTS[v].desc}</span>
+              <span className="rt">{verdictText(v, category).title}</span>
+              <span className="rd">{verdictText(v, category).desc}</span>
             </span>
           </button>
         ))}
@@ -142,7 +159,11 @@ export default function EditEntryForm({
         <button className="btn ghost" onClick={onDone} disabled={pending}>
           Cancel
         </button>
-        <button className="btn rose" onClick={save} disabled={pending || uploading}>
+        <button
+          className="btn rose"
+          onClick={save}
+          disabled={pending || uploading}
+        >
           {pending ? "Saving…" : "Save changes"}
         </button>
       </div>

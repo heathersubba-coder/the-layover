@@ -103,3 +103,40 @@ export type Invite = {
   created_at: string;
   accepted_at: string | null;
 };
+
+/** Wording for ratings given to hotels and other places to stay. Stars and colors stay the same. */
+const STAY_WORDING: Record<
+  Verdict,
+  { label: string; title: string; desc: string }
+> = {
+  cantmiss: {
+    label: "Book it",
+    title: "Book it",
+    desc: "Worth planning the trip around.",
+  },
+  recommend: {
+    label: "Highly recommend",
+    title: "Highly recommend",
+    desc: "Stay here if you can.",
+  },
+  iftime: {
+    label: "Perfectly fine",
+    title: "Perfectly fine",
+    desc: "Comfortable, nothing special.",
+  },
+  skip: {
+    label: "Stay elsewhere",
+    title: "Stay elsewhere",
+    desc: "Save a friend a bad night.",
+  },
+};
+
+/** The label, picker title and description for a rating, worded to suit the category. */
+export function verdictText(
+  verdict: Verdict,
+  category: Category | null | undefined,
+) {
+  const base = VERDICTS[verdict];
+  if (category === "Places to Stay") return STAY_WORDING[verdict];
+  return { label: base.label, title: base.title, desc: base.desc };
+}

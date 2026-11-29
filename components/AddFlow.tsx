@@ -7,6 +7,7 @@ import {
   CATEGORIES,
   CATEGORY_ICONS,
   VERDICTS,
+  verdictText,
   type Category,
   type Verdict,
 } from "@/lib/types";
@@ -251,8 +252,8 @@ export default function AddFlow({ inBook }: { inBook: BookDestination[] }) {
                   {VERDICTS[v].symbol}
                 </span>
                 <span>
-                  <span className="rt">{VERDICTS[v].title}</span>
-                  <span className="rd">{VERDICTS[v].desc}</span>
+                  <span className="rt">{verdictText(v, category).title}</span>
+                  <span className="rd">{verdictText(v, category).desc}</span>
                 </span>
               </button>
             ))}

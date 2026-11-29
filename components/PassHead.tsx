@@ -1,6 +1,7 @@
 import {
   CATEGORY_ICONS,
   VERDICTS,
+  verdictText,
   type Category,
   type Verdict,
 } from "@/lib/types";
@@ -38,7 +39,7 @@ export default function PassHead({
           </span>
         </div>
         <span className={`badge ${VERDICTS[verdict].cls}`}>
-          {VERDICTS[verdict].label}
+          {verdictText(verdict, category).label}
         </span>
       </div>
       <div className="pass-perf" aria-hidden="true" />
