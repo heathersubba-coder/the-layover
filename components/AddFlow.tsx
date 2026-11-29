@@ -22,6 +22,7 @@ const MiniMap = dynamic(() => import("./MiniMap"), { ssr: false });
 
 const CATEGORY_BLURBS: Record<Category, string> = {
   Eating: "Restaurants, cafés, bars",
+  "Places to Stay": "Hotels, inns & rentals",
   Shopping: "Boutiques, markets, finds",
   Culture: "Museums, galleries, shows",
   Adventure: "Outdoors & activities",
@@ -196,9 +197,7 @@ export default function AddFlow({ inBook }: { inBook: BookDestination[] }) {
               <button
                 type="button"
                 key={c}
-                className={`cat ${c === "Off the Beaten Path" ? "wide" : ""} ${
-                  category === c ? "active" : ""
-                }`}
+                className={`cat ${category === c ? "active" : ""}`}
                 onClick={() => {
                   setCategory(c);
                   setTimeout(() => setStep(3), 180);
