@@ -10,6 +10,7 @@ import {
 } from "@/lib/types";
 import { photoUrl } from "@/lib/photos";
 import Comments from "./Comments";
+import LocalDate from "./LocalDate";
 import EditEntryForm from "./EditEntryForm";
 import PassHead from "./PassHead";
 import { PlaneIcon } from "./Icons";
@@ -189,6 +190,7 @@ export default function BookList({
                         <p className="from">
                           <span>
                             — <b>{e.author?.name ?? "A member"}</b>
+                            <LocalDate iso={e.created_at} />
                           </span>
                           {e.author_id === currentUserId ? (
                             <button

@@ -2399,3 +2399,19 @@ nav.tabs {
     bottom: 84px;
   }
 }
+
+/* post date, next to the author's name */
+.entry-date {
+  margin-left: 10px;
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #6f535a;
+  white-space: nowrap;
+}
+.entry-date::before {
+  content: "·";
+  margin-right: 10px;
+  color: var(--thread);
+}
