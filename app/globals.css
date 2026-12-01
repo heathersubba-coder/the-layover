@@ -2195,3 +2195,41 @@ button.stop::after {
 .entry {
   scroll-margin-top: 96px;
 }
+
+/* member menu: on/off switch for new-find emails */
+.menu-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: #d9c6c9;
+  transition: background 0.15s;
+}
+.menu-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+.menu-switch.on {
+  background: var(--lagoon);
+}
+.menu-switch.on::after {
+  transform: translateX(18px);
+}
+.menu-item:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.menu-note {
+  padding: 0 18px 10px;
+  font-size: 12px;
+  color: var(--rose-deep);
+}

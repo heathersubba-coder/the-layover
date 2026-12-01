@@ -18,7 +18,7 @@ export default async function AppShellLayout({
 
   const { data: member } = await supabase
     .from("members")
-    .select("name, member_number, invites_remaining")
+    .select("name, member_number, invites_remaining, notify_new_posts")
     .eq("id", user.id)
     .single();
 
@@ -30,6 +30,7 @@ export default async function AppShellLayout({
         name={member.name}
         memberNumber={member.member_number}
         invitesRemaining={member.invites_remaining}
+        notifyNewPosts={member.notify_new_posts}
       />
       {children}
       <BottomNav />

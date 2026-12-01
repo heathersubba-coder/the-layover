@@ -5,10 +5,12 @@ export default function AppBar({
   name,
   memberNumber,
   invitesRemaining,
+  notifyNewPosts,
 }: {
   name: string;
   memberNumber: number;
   invitesRemaining: number;
+  notifyNewPosts: boolean;
 }) {
   return (
     <div className="appbar quilt">
@@ -23,6 +25,7 @@ export default function AppBar({
         name={name}
         memberNumber={memberNumber}
         invitesRemaining={invitesRemaining}
+        notifyNewPosts={notifyNewPosts}
       />
     </div>
   );

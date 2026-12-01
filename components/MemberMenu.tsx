@@ -1,19 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { logout } from "@/app/actions/auth";
+import { setNewPostEmails } from "@/app/actions/preferences";
 
 export default function MemberMenu({
   name,
   memberNumber,
   invitesRemaining,
+  notifyNewPosts,
 }: {
   name: string;
   memberNumber: number;
   invitesRemaining: number;
+  notifyNewPosts: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [emailsOn, setEmailsOn] = useState(notifyNewPosts);
+  const [saving, startSaving] = useTransition();
+  const [saveFailed, setSaveFailed] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -38,6 +44,19 @@ export default function MemberMenu({
 
   const number = String(memberNumber).padStart(4, "0");
   const close = () => setOpen(false);
+
+  function toggleEmails() {
+    const next = !emailsOn;
+    setEmailsOn(next);
+    setSaveFailed(false);
+    startSaving(async () => {
+      const result = await setNewPostEmails(next);
+      if (!result.ok) {
+        setEmailsOn(!next);
+        setSaveFailed(true);
+      }
+    });
+  }
 
   return (
     <div className="member-menu" ref={rootRef}>
@@ -89,6 +108,25 @@ export default function MemberMenu({
               left
             </span>
           </Link>
+          <div className="menu-sep">
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={emailsOn}
+              className="menu-item"
+              disabled={saving}
+              onClick={toggleEmails}
+            >
+              New-find emails
+              <span
+                className={`menu-switch ${emailsOn ? "on" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+            {saveFailed ? (
+              <p className="menu-note">Couldn&rsquo;t save that — try again.</p>
+            ) : null}
+          </div>
           <form action={logout} className="menu-sep">
             <button
               type="submit"

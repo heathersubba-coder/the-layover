@@ -1,6 +1,7 @@
 export const CATEGORIES = [
   "Eating",
   "Places to Stay",
+  "Neighborhoods",
   "Shopping",
   "Culture",
   "Adventure",
@@ -12,6 +13,7 @@ export type Category = (typeof CATEGORIES)[number];
 export const CATEGORY_ICONS: Record<Category, string> = {
   Eating: "🍽",
   "Places to Stay": "🛏️",
+  Neighborhoods: "🏘️",
   Shopping: "🛍",
   Culture: "🎭",
   Adventure: "⛰",
