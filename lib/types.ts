@@ -92,6 +92,7 @@ export type Recommendation = {
   url: string | null;
   photo_path: string | null;
   created_at: string;
+  edited_at: string | null;
   author: { name: string } | null;
 };
 

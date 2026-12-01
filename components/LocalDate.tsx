@@ -9,7 +9,13 @@ const subscribe = () => () => {};
  * viewer's timezone, so the first render uses UTC and the browser then switches to local time.
  * Hovering shows the full date and time.
  */
-export default function LocalDate({ iso }: { iso: string }) {
+export default function LocalDate({
+  iso,
+  prefix,
+}: {
+  iso: string;
+  prefix?: string;
+}) {
   const zone = useSyncExternalStore(
     subscribe,
     () => "local",
@@ -33,6 +39,7 @@ export default function LocalDate({ iso }: { iso: string }) {
 
   return (
     <time className="entry-date" dateTime={iso} title={full}>
+      {prefix ? `${prefix} ` : ""}
       {short}
     </time>
   );

@@ -188,9 +188,14 @@ export default function BookList({
                           </a>
                         </div>
                         <p className="from">
-                          <span>
-                            — <b>{e.author?.name ?? "A member"}</b>
+                          <span className="from-name">
+                            —&nbsp;<b>{e.author?.name ?? "A member"}</b>
+                          </span>
+                          <span className="from-dates">
                             <LocalDate iso={e.created_at} />
+                            {e.edited_at ? (
+                              <LocalDate iso={e.edited_at} prefix="Edited" />
+                            ) : null}
                           </span>
                           {e.author_id === currentUserId ? (
                             <button

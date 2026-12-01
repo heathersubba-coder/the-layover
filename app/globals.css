@@ -2401,8 +2401,21 @@ nav.tabs {
 }
 
 /* post date, next to the author's name */
+.entry .from {
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.from-name {
+  white-space: nowrap;
+}
+.from-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-width: 0;
+}
 .entry-date {
-  margin-left: 10px;
   font-family: var(--font-figtree), system-ui, sans-serif;
   font-style: normal;
   font-size: 12px;
@@ -2410,8 +2423,8 @@ nav.tabs {
   color: #6f535a;
   white-space: nowrap;
 }
-.entry-date::before {
+.entry-date + .entry-date::before {
   content: "·";
-  margin-right: 10px;
-  color: var(--thread);
+  margin-right: 12px;
+  color: var(--taupe);
 }
