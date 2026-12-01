@@ -2267,9 +2267,6 @@ nav.tabs {
   box-shadow: 0 -12px 28px -14px rgba(0, 0, 0, 0.55);
   transition: transform 0.25s ease;
 }
-nav.tabs.hidden {
-  transform: translateY(calc(100% + 48px));
-}
 .toast {
   bottom: 104px;
 }
@@ -2365,5 +2362,40 @@ nav.tabs.hidden {
 @media (min-width: 900px) and (hover: hover) {
   .topnav-link:not(.primary):not(.active):hover {
     color: var(--gold-bright);
+  }
+}
+
+/* slimmer phone bar (always visible) */
+@media (max-width: 899px) {
+  body {
+    padding-bottom: 92px;
+  }
+  nav.tabs {
+    padding: 4px 10px calc(4px + env(safe-area-inset-bottom));
+  }
+  .tab {
+    min-height: 50px;
+    padding: 5px 6px;
+    gap: 2px;
+    font-size: 10px;
+  }
+  .tab .ico svg {
+    width: 23px;
+    height: 23px;
+  }
+  .tab.primary {
+    margin-top: -22px;
+  }
+  .tab.primary .ico {
+    width: 52px;
+    height: 52px;
+    border-width: 3px;
+  }
+  .tab.primary .ico svg {
+    width: 24px;
+    height: 24px;
+  }
+  .toast {
+    bottom: 84px;
   }
 }
