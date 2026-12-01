@@ -33,7 +33,7 @@ export default async function BookPage() {
   })) as Comment[];
 
   return (
-    <div className="section wrap">
+    <div className="section wrap wide">
       <span className="eyebrow">Where to next?</span>
       <h2 className="display">
         Your network&rsquo;s

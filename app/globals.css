@@ -2233,3 +2233,137 @@ button.stop::after {
   font-size: 12px;
   color: var(--rose-deep);
 }
+
+/* =========================================================
+   Responsive navigation: attached bottom bar on phones,
+   top-bar buttons on laptops
+   ========================================================= */
+.appbar {
+  display: block;
+}
+.appbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.topnav {
+  display: none;
+}
+
+/* phone: a bar attached to the bottom edge, not a floating pill over the content */
+nav.tabs {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  width: auto;
+  border-radius: 0;
+  border: none;
+  border-top: 2px solid var(--gold);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 28px -14px rgba(0, 0, 0, 0.55);
+  transition: transform 0.25s ease;
+}
+nav.tabs.hidden {
+  transform: translateY(calc(100% + 48px));
+}
+.toast {
+  bottom: 104px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  nav.tabs {
+    transition: none;
+  }
+}
+
+/* laptop: navigation moves into the top bar, content gets more room */
+@media (min-width: 900px) {
+  nav.tabs {
+    display: none;
+  }
+  body {
+    padding-bottom: 56px;
+  }
+  .toast {
+    bottom: 32px;
+  }
+  .topnav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .topnav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #d9c6c9;
+    transition:
+      color 0.15s,
+      background 0.15s,
+      border-color 0.15s;
+  }
+  .topnav-link svg {
+    width: 20px;
+    height: 20px;
+  }
+  .topnav-link.active {
+    color: var(--gold-bright);
+    background: rgba(201, 162, 75, 0.16);
+    border-color: var(--gold);
+  }
+  .topnav-link.primary {
+    color: var(--noir);
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    border-color: #a8823a;
+    box-shadow: 0 2px 0 #8f6d2e;
+    margin-left: 6px;
+  }
+  .topnav-link.primary.active {
+    color: var(--cream);
+    background: var(--rose);
+    border-color: var(--rose-deep);
+    box-shadow: 0 2px 0 var(--rose-deep);
+  }
+  .member-menu {
+    max-width: none;
+  }
+
+  /* the Book: roomier, two columns of entries */
+  .wrap.wide {
+    max-width: 1040px;
+  }
+  .wrap.wide .book-filters {
+    max-width: 760px;
+  }
+  .wrap.wide .city-select {
+    max-width: 420px;
+  }
+  .wrap.wide .entries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  .wrap.wide .empty {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 900px) and (hover: hover) {
+  .topnav-link:not(.primary):not(.active):hover {
+    color: var(--gold-bright);
+  }
+}

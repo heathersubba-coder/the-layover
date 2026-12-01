@@ -1,5 +1,6 @@
 import Link from "next/link";
 import MemberMenu from "./MemberMenu";
+import TopNav from "./TopNav";
 
 export default function AppBar({
   name,
@@ -14,19 +15,22 @@ export default function AppBar({
 }) {
   return (
     <div className="appbar quilt">
-      <Link
-        href="/book"
-        className="brand glitter"
-        aria-label="The Layover — home"
-      >
-        The Layover
-      </Link>
-      <MemberMenu
-        name={name}
-        memberNumber={memberNumber}
-        invitesRemaining={invitesRemaining}
-        notifyNewPosts={notifyNewPosts}
-      />
+      <div className="appbar-inner">
+        <Link
+          href="/book"
+          className="brand glitter"
+          aria-label="The Layover — home"
+        >
+          The Layover
+        </Link>
+        <TopNav />
+        <MemberMenu
+          name={name}
+          memberNumber={memberNumber}
+          invitesRemaining={invitesRemaining}
+          notifyNewPosts={notifyNewPosts}
+        />
+      </div>
     </div>
   );
 }

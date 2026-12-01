@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { BookIcon, PlusIcon, TicketIcon } from "./Icons";
 
 const TABS = [
@@ -12,9 +13,49 @@ const TABS = [
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const [hidden, setHidden] = useState(false);
+
+  // Slide away when reading down the page or typing; return on scroll up, near the top or bottom.
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let typing = false;
+    function onScroll() {
+      const y = window.scrollY;
+      if (typing) {
+        lastY = y;
+        return;
+      }
+      const nearBottom =
+        window.innerHeight + y >= document.documentElement.scrollHeight - 48;
+      if (y < 120 || nearBottom || y < lastY - 6) setHidden(false);
+      else if (y > lastY + 6) setHidden(true);
+      lastY = y;
+    }
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+    const onFocusIn = (e: FocusEvent) => {
+      if (!isField(e.target)) return;
+      typing = true;
+      setHidden(true);
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      if (!isField(e.target)) return;
+      typing = false;
+      setHidden(false);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+    };
+  }, []);
 
   return (
-    <nav className="tabs quilt" aria-label="Main">
+    <nav className={`tabs quilt ${hidden ? "hidden" : ""}`} aria-label="Main">
       {TABS.map(({ href, label, Icon, primary }) => (
         <Link
           key={href}
