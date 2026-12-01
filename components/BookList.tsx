@@ -5,20 +5,34 @@ import {
   CATEGORIES,
   CATEGORY_ICONS,
   type Category,
+  type Comment,
   type Recommendation,
 } from "@/lib/types";
 import { photoUrl } from "@/lib/photos";
+import Comments from "./Comments";
 import EditEntryForm from "./EditEntryForm";
 import PassHead from "./PassHead";
 import { PlaneIcon } from "./Icons";
 
 export default function BookList({
   entries,
+  comments,
   currentUserId,
 }: {
   entries: Recommendation[];
+  comments: Comment[];
   currentUserId: string;
 }) {
+  const commentsByEntry = useMemo(() => {
+    const map = new Map<string, Comment[]>();
+    for (const c of comments) {
+      map.set(c.recommendation_id, [
+        ...(map.get(c.recommendation_id) ?? []),
+        c,
+      ]);
+    }
+    return map;
+  }, [comments]);
   const cities = useMemo(
     () => ["All", ...Array.from(new Set(entries.map((e) => e.city)))],
     [entries],
@@ -173,7 +187,9 @@ export default function BookList({
                           </a>
                         </div>
                         <p className="from">
-                          — <b>{e.author?.name ?? "A member"}</b>
+                          <span>
+                            — <b>{e.author?.name ?? "A member"}</b>
+                          </span>
                           {e.author_id === currentUserId ? (
                             <button
                               className="edit-link"
@@ -183,6 +199,11 @@ export default function BookList({
                             </button>
                           ) : null}
                         </p>
+                        <Comments
+                          recommendationId={e.id}
+                          comments={commentsByEntry.get(e.id) ?? []}
+                          currentUserId={currentUserId}
+                        />
                       </>
                     )}
                   </div>

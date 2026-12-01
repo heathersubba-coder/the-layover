@@ -140,3 +140,12 @@ export function verdictText(
   if (category === "Places to Stay") return STAY_WORDING[verdict];
   return { label: base.label, title: base.title, desc: base.desc };
 }
+
+export type Comment = {
+  id: string;
+  recommendation_id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+  author: { name: string } | null;
+};

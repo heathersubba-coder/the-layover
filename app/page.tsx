@@ -108,7 +108,9 @@ export default async function Home() {
                 <h3>{e.name}</h3>
                 <p className="note">{e.note}</p>
                 <p className="from">
-                  &mdash; <b>{e.from}</b>
+                  <span>
+                    &mdash; <b>{e.from}</b>
+                  </span>
                 </p>
               </div>
             </article>
