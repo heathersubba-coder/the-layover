@@ -133,7 +133,7 @@ export default function BookList({
             ) : null}
             <div className="entries">
               {items.map((e) => (
-                <article className="entry pass" key={e.id}>
+                <article className="entry pass" key={e.id} id={`entry-${e.id}`}>
                   <PassHead
                     city={e.city}
                     category={e.category}

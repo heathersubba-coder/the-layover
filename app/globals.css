@@ -2190,3 +2190,8 @@ button.stop::after {
   margin-top: 10px;
   width: 100%;
 }
+
+/* links like /book#entry-… should land below the sticky header */
+.entry {
+  scroll-margin-top: 96px;
+}
